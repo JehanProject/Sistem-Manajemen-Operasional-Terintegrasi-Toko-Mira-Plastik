@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Dashboard - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/dashboard.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/dashboard.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/dashboard.css')) ?>">
 </head>
-<body>
+<body class="dashboard-app">
 <?= $this->include('layout/sidebar') ?>
 <main class="dashboard-page">
     <?php
@@ -30,7 +30,7 @@
                 </p>
             </div>
             <?php if ($roleCode === 'OWNER'): ?>
-                <a class="dashboard-action" href="<?= site_url('laporan/penjualan') . '?from=' . esc($today) . '&to=' . esc($today) . '&format=csv' ?>">Unduh Ringkasan</a>
+                <a class="dashboard-action dashboard-action-gold" href="<?= site_url('laporan/penjualan') . '?from=' . esc($today) . '&to=' . esc($today) . '&format=csv' ?>">Unduh Ringkasan</a>
             <?php endif ?>
         </div>
     </section>
@@ -85,13 +85,43 @@
             </article>
         <?php else: ?>
             <article class="dashboard-card">
-                <span class="dashboard-card-icon dashboard-icon-stock" aria-hidden="true">
+                <span class="dashboard-card-icon dashboard-icon-green" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path></svg>
                 </span>
                 <div class="dashboard-card-content">
-                    <div class="dashboard-card-heading">Stok perlu restock</div>
-                    <strong class="dashboard-card-value"><?= esc($metrics['needsRestock']) ?> <span class="dashboard-card-unit">barang</span></strong>
-                    <p class="dashboard-card-detail"><?= esc($metrics['outOfStock']) ?> barang saat ini habis.</p>
+                    <div class="dashboard-card-heading">Barang aktif</div>
+                    <strong class="dashboard-card-value"><?= esc(number_format($metrics['activeProducts'], 0, ',', '.')) ?> <span class="dashboard-card-unit">barang</span></strong>
+                    <p class="dashboard-card-detail">Produk yang tercatat di toko.</p>
+                </div>
+            </article>
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon dashboard-icon-green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6"></path><path d="M21 12a9 9 0 1 1-3-6.7"></path></svg>
+                </span>
+                <div class="dashboard-card-content">
+                    <div class="dashboard-card-heading">Stok aman</div>
+                    <strong class="dashboard-card-value"><?= esc(number_format($metrics['safeProducts'], 0, ',', '.')) ?> <span class="dashboard-card-unit">barang</span></strong>
+                    <p class="dashboard-card-detail">Di atas batas minimum stok.</p>
+                </div>
+            </article>
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon dashboard-icon-receivables" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m-5-5 5 5 5-5"></path><path d="M5 19h14"></path></svg>
+                </span>
+                <div class="dashboard-card-content">
+                    <div class="dashboard-card-heading">Perlu restock</div>
+                    <strong class="dashboard-card-value"><?= esc(number_format($metrics['needsRestock'], 0, ',', '.')) ?> <span class="dashboard-card-unit">barang</span></strong>
+                    <p class="dashboard-card-detail">Stok berada di batas minimum atau lebih rendah.</p>
+                </div>
+            </article>
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon dashboard-icon-stock-empty" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="M3 12v5l9 5 9-5v-5"></path><path d="m9 10 6 6m0-6-6 6"></path></svg>
+                </span>
+                <div class="dashboard-card-content">
+                    <div class="dashboard-card-heading">Stok habis</div>
+                    <strong class="dashboard-card-value"><?= esc(number_format($metrics['outOfStock'], 0, ',', '.')) ?> <span class="dashboard-card-unit">barang</span></strong>
+                    <p class="dashboard-card-detail">Barang tanpa persediaan tersisa.</p>
                 </div>
             </article>
         <?php endif ?>

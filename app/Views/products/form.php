@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title><?= $product === null ? 'Tambah' : 'Edit' ?> Barang - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/products-form.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/products-form.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/products-form.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
 <main class="product-form-page">
     <div class="product-form-heading">
         <a class="product-form-back" href="<?= site_url('barang') ?>">‹ Kembali ke Data Barang</a>
+        <p class="product-form-eyebrow"><span aria-hidden="true"></span>PERSEDIAAN</p>
         <h1><?= $product === null ? 'Tambah barang' : 'Edit barang' ?></h1>
         <p><?= $product === null ? 'Lengkapi informasi barang untuk menambahkannya ke katalog toko.' : 'Perbarui informasi barang tanpa mengubah catatan stok yang sudah ada.' ?></p>
     </div>
@@ -108,7 +109,7 @@
         </p>
         <div class="actions">
             <button class="btn btn-primary" type="submit">Simpan</button>
-            <a class="button btn btn-secondary" href="<?= site_url('barang') ?>">Batal</a>
+            <a class="button btn btn-outline-secondary" href="<?= site_url('barang') ?>">Batal</a>
         </div>
     </form>
     </section>

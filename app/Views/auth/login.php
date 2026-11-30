@@ -5,79 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Masuk - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/login.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/login.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/login.css')) ?>">
 </head>
-<body class="login-page">
-<main class="login-card">
-    <header class="login-header">
-        <div class="login-brand-mark" aria-hidden="true">M</div>
-        <div class="login-brand-copy">
-            <strong>Toko Mira Plastik</strong>
-            <span>Operasional Terintegrasi</span>
-        </div>
+<body class="login-page" style="--login-background-image: url('<?= esc(base_url('assets/login-background.png') . '?v=' . filemtime(FCPATH . 'assets/login-background.png'), 'attr') ?>')">
+<div class="login-layout">
+    <header class="login-topbar">
+        <a class="login-brand" href="<?= site_url('login') ?>">
+            <img class="login-brand-mark" src="<?= esc(base_url('assets/logo%20mira%20plastik.svg') . '?v=' . filemtime(FCPATH . 'assets/logo mira plastik.svg')) ?>" alt="">
+            <span class="login-brand-copy">
+                <strong>Toko Mira Plastik</strong>
+                <span>Operasional Terintegrasi</span>
+            </span>
+        </a>
+        <span class="login-portal-badge">
+            <span aria-hidden="true">●</span>
+            Portal Internal Terintegrasi
+        </span>
     </header>
 
-    <section class="login-content" aria-labelledby="login-title">
-        <h1 id="login-title">Masuk ke akun</h1>
-        <p class="login-description">Gunakan akun yang diberikan oleh pemilik toko.</p>
+    <main class="login-main">
+        <section class="login-intro" aria-labelledby="intro-title">
+            <h1 id="intro-title">Kelola stok, kasir,<br>dan operasional toko<br>dalam satu sistem.</h1>
+            <p>Pantau persediaan gudang, catat transaksi harian, dan jaga kelancaran distribusi dengan akses terpadu untuk seluruh tim Toko Mira Plastik.</p>
+            <ul class="login-features" aria-label="Fitur sistem">
+                <li><span class="login-feature-icon" aria-hidden="true">▦</span><span><strong>Stok Gudang</strong><small>Real-time</small></span></li>
+                <li><span class="login-feature-icon" aria-hidden="true">▣</span><span><strong>Kasir Terpadu</strong><small>Cepat &amp; akurat</small></span></li>
+                <li><span class="login-feature-icon" aria-hidden="true">▤</span><span><strong>Laporan Harian</strong><small>Otomatis</small></span></li>
+            </ul>
+        </section>
 
-        <?php if (isset($error) && $error !== null): ?>
-            <div class="login-notice login-notice-error" role="alert"><?= esc($error) ?></div>
-        <?php endif ?>
-        <?php if ($message = session()->getFlashdata('message')): ?>
-            <div class="login-notice login-notice-info" role="status"><?= esc($message) ?></div>
-        <?php endif ?>
+        <section class="login-card" aria-labelledby="login-title">
+            <h2 id="login-title">Masuk ke akun</h2>
+            <p class="login-description">Gunakan akun yang diberikan oleh pemilik toko.</p>
 
-        <form class="login-form" method="post" action="<?= site_url('login') ?>">
-            <?= csrf_field() ?>
-            <div class="login-field">
-                <label for="username">Username</label>
-                <div class="login-input-wrap">
-                    <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <circle cx="12" cy="8" r="3.5"></circle>
-                        <path d="M5 20c.7-3.2 3.1-5 7-5s6.3 1.8 7 5"></path>
-                    </svg>
-                    <input id="username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required autofocus>
-                </div>
-            </div>
+            <?php if (isset($error) && $error !== null): ?>
+                <div class="login-notice login-notice-error" role="alert"><?= esc($error) ?></div>
+            <?php endif ?>
+            <?php if ($message = session()->getFlashdata('message')): ?>
+                <div class="login-notice login-notice-info" role="status"><?= esc($message) ?></div>
+            <?php endif ?>
 
-            <div class="login-field">
-                <label for="password">Password</label>
-                <div class="login-input-wrap">
-                    <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <rect x="5" y="10" width="14" height="11" rx="2"></rect>
-                        <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
-                        <path d="M12 14v3"></path>
-                    </svg>
-                    <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
-                    <button class="login-password-toggle" type="button" aria-label="Tampilkan password" aria-pressed="false" data-password-toggle>
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"></path>
-                            <circle cx="12" cy="12" r="2.5"></circle>
+            <form class="login-form" method="post" action="<?= site_url('login') ?>">
+                <?= csrf_field() ?>
+                <div class="login-field">
+                    <label for="username">Username</label>
+                    <div class="login-input-wrap">
+                        <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="12" cy="8" r="3.5"></circle>
+                            <path d="M5 20c.7-3.2 3.1-5 7-5s6.3 1.8 7 5"></path>
                         </svg>
-                    </button>
+                        <input id="username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" value="<?= esc((string) ($username ?? '')) ?>" required autofocus>
+                    </div>
                 </div>
-            </div>
 
-            <p class="login-session-note">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <path d="M12 7v5l3 2"></path>
-                </svg>
-                Akses hanya untuk pengguna yang terdaftar.
-            </p>
+                <div class="login-field">
+                    <label for="password">Password</label>
+                    <div class="login-input-wrap">
+                        <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+                            <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+                            <path d="M12 14v3"></path>
+                        </svg>
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+                        <button class="login-password-toggle" type="button" aria-label="Tampilkan password" aria-pressed="false" data-password-toggle>
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"></path>
+                                <circle cx="12" cy="12" r="2.5"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
 
-            <button class="login-submit" type="submit">
-                Masuk
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M5 12h14m-6-6 6 6-6 6"></path>
-                </svg>
-            </button>
-        </form>
-    </section>
+                <p class="login-session-note">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3 2"></path>
+                    </svg>
+                    Akses hanya untuk pengguna yang terdaftar.
+                </p>
 
-    <footer class="login-footer">© <?= date('Y') ?> Toko Mira Plastik</footer>
-</main>
+                <button class="login-submit" type="submit">
+                    Masuk
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6"></path>
+                    </svg>
+                </button>
+            </form>
+
+            <footer class="login-footer">
+                <span>Kendala login? Hubungi pemilik toko untuk pembaruan akses.</span>
+                <span>© 2026 JehanProject DKK</span>
+            </footer>
+        </section>
+    </main>
+</div>
 <script>
     document.querySelector('.login-form')?.addEventListener('submit', function () {
         sessionStorage.removeItem('app-sidebar-scroll-top');

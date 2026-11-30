@@ -10,7 +10,7 @@ class CreateDatabaseBackup extends BaseCommand
 {
     protected $group       = 'Database';
     protected $name        = 'backup:create';
-    protected $description = 'Create a database backup and remove backups older than 30 days.';
+    protected $description = 'Create a database and profile-photo backup and remove backups older than 30 days.';
     protected $usage       = 'backup:create';
 
     public function run(array $params)

@@ -1,6 +1,6 @@
 (() => {
     const addLine = document.getElementById('add-line');
-    const lines = document.querySelector('#opening-lines, #receipt-lines, #transfer-lines');
+    const lines = document.querySelector('#opening-lines, #receipt-lines, #transfer-lines, #adjustment-lines');
     if (!lines) return;
 
     if (addLine) {

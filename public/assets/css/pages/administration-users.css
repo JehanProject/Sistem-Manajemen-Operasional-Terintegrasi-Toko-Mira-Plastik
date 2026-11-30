@@ -1,0 +1,158 @@
+.admin-users-page .admin-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.admin-users-page .admin-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.admin-users-page .admin-panel {
+    background: #fff;
+}
+
+.admin-users-page .admin-panel-heading h2 {
+    color: var(--app-text);
+}
+
+.admin-users-page .admin-panel-heading p {
+    color: var(--app-muted);
+}
+
+.admin-users-page .admin-form-grid .form-control,
+.admin-users-page .admin-form-grid .form-select,
+.admin-users-page .admin-search .form-control {
+    border-color: var(--app-border);
+    background-color: #f0f3f0;
+    color: var(--app-text);
+}
+
+.admin-users-page .admin-form-grid .form-control:focus,
+.admin-users-page .admin-form-grid .form-select:focus,
+.admin-users-page .admin-search .form-control:focus {
+    border-color: #82c6a4;
+    box-shadow: 0 0 0 3px #1682571c;
+}
+
+.admin-users-page .admin-form-grid .form-control::placeholder,
+.admin-users-page .admin-search .form-control::placeholder {
+    color: var(--app-muted);
+    opacity: 1;
+}
+
+.admin-users-page .admin-search > input {
+    max-width: 25rem;
+}
+
+.admin-users-page .user-search-submit {
+    min-height: 2rem;
+    padding: .35rem .7rem;
+    border: 1px solid #004532;
+    background: #004532;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.admin-users-page .user-search-submit:hover,
+.admin-users-page .user-search-submit:focus {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.admin-users-page .user-management-table {
+    min-width: 850px;
+    font-size: .76rem;
+}
+
+.admin-users-page .user-management-table thead th {
+    padding: .55rem .6rem;
+    border-bottom: 1px solid var(--app-border);
+    background: #e8eee9;
+    color: #566357;
+    font-size: .66rem;
+    white-space: nowrap;
+}
+
+.admin-users-page .user-management-table tbody td {
+    padding: .5rem .6rem;
+    border-color: var(--app-border);
+    background: #fff;
+    color: #566357;
+    vertical-align: middle;
+}
+
+.admin-users-page .user-management-table tbody tr:hover td {
+    background: #f0f5f1;
+}
+
+.admin-users-page .user-management-table strong {
+    color: var(--app-text);
+}
+
+.admin-users-page .admin-user-actions {
+    flex-wrap: nowrap;
+    gap: .3rem;
+}
+
+.admin-users-page .admin-user-actions .btn {
+    min-height: 1.65rem;
+    padding: .2rem .45rem;
+    border-radius: .45rem;
+    font-size: .62rem;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.admin-users-page .user-edit-button {
+    border-color: var(--app-border);
+    background: #fff;
+    color: var(--app-primary);
+}
+
+.admin-users-page .user-edit-button:hover {
+    border-color: var(--app-primary);
+    background: #e8f3ec;
+    color: var(--app-primary-hover);
+}
+
+.admin-users-page .user-deactivate-button {
+    border-color: #004532;
+    background: #004532;
+    color: #fff;
+}
+
+.admin-users-page .user-deactivate-button:hover {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.admin-users-page .user-delete-button {
+    border-color: #e3a4a4;
+    background: #fff;
+    color: #a83232;
+}
+
+.admin-users-page .user-delete-button:hover {
+    border-color: #b93838;
+    background: #b93838;
+    color: #fff;
+}
+
+@media (max-width: 650px) {
+    .admin-users-page .admin-search > input {
+        max-width: none;
+    }
+
+    .admin-users-page .admin-user-actions {
+        flex-wrap: wrap;
+    }
+}

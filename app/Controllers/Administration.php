@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\DatabaseBackup;
 use App\Libraries\NotificationService;
+use App\Libraries\ProfilePhotoBackup;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use RuntimeException;
@@ -417,7 +418,7 @@ class Administration extends BaseController
         $search = trim(is_string($searchInput) ? $searchInput : '');
         [$from, $to] = $this->dateRange();
         $builder = db_connect()->table('log_aktivitas AS l')
-            ->select('l.activity_log_id, l.action, l.entity_type, l.entity_id, l.created_at, l.before_data, l.after_data, u.full_name, r.role_name')
+            ->select('l.activity_log_id, l.action, l.entity_type, l.entity_id, l.created_at, l.before_data, l.after_data, u.user_id, u.full_name, u.profile_photo, r.role_name')
             ->join('pengguna AS u', 'u.user_id = l.user_id')
             ->join('peran AS r', 'r.role_id = u.role_id')
             ->where('l.created_at >=', $from . ' 00:00:00')
@@ -503,9 +504,17 @@ class Administration extends BaseController
             if (! is_array($payload)) {
                 throw new RuntimeException('Format file backup tidak valid.');
             }
-            $this->validateBackupPayload($payload);
+            $profilePhotoBackup = new ProfilePhotoBackup();
+            $profilePhotos = $this->validateBackupPayload($payload, $profilePhotoBackup);
+            $hasProfilePhotoArchive = array_key_exists('profile_photos', $payload);
             $safetyBackup = $this->createBackupFile();
-            $this->restorePayload($payload);
+            $createdProfilePhotos = $hasProfilePhotoArchive ? $profilePhotoBackup->restore($profilePhotos) : [];
+            try {
+                $this->restorePayload($payload, $hasProfilePhotoArchive, $profilePhotoBackup);
+            } catch (Throwable $exception) {
+                $profilePhotoBackup->removeCreated($createdProfilePhotos);
+                throw $exception;
+            }
         } catch (Throwable $exception) {
             log_message('error', 'Pemulihan backup gagal: {message}', ['message' => $exception->getMessage()]);
 
@@ -522,8 +531,9 @@ class Administration extends BaseController
 
     /**
      * @param array<string, mixed> $payload
+     * @return list<array{file_name: string, contents: string}>
      */
-    private function validateBackupPayload(array $payload): void
+    private function validateBackupPayload(array $payload, ProfilePhotoBackup $profilePhotoBackup): array
     {
         $db = db_connect();
         if (($payload['format'] ?? null) !== 'mira-plastik-json-backup'
@@ -551,14 +561,28 @@ class Administration extends BaseController
                 static fn (array $field): string => (string) ($field['name'] ?? ''),
                 $payload['schema'][$table],
             );
-            if ($columns !== $backupColumns) {
+            $legacyProfilePhotoSchema = $table === 'pengguna'
+                && in_array('profile_photo', $columns, true)
+                && $backupColumns === array_values(array_filter(
+                    $columns,
+                    static fn (string $column): bool => $column !== 'profile_photo',
+                ));
+            if ($columns !== $backupColumns && ! $legacyProfilePhotoSchema) {
                 throw new RuntimeException('Skema tabel ' . $table . ' berbeda dari backup.');
             }
+            $allowedRowColumns = $legacyProfilePhotoSchema ? $backupColumns : $columns;
             foreach ($payload['tables'][$table] as $row) {
-                if (! is_array($row) || array_diff(array_keys($row), $columns) !== []) {
+                if (! is_array($row) || array_diff(array_keys($row), $allowedRowColumns) !== []) {
                     throw new RuntimeException('Baris backup tabel ' . $table . ' tidak valid.');
                 }
             }
+        }
+
+        $profilePhotos = array_key_exists('profile_photos', $payload)
+            ? $profilePhotoBackup->validate($payload['profile_photos'])
+            : [];
+        if (array_key_exists('profile_photos', $payload)) {
+            $profilePhotoBackup->assertReferencesAvailable($payload['tables']['pengguna'], $profilePhotos);
         }
 
         $currentOwner = (int) session()->get('user_id');
@@ -573,12 +597,18 @@ class Administration extends BaseController
         if (! $ownerPresent) {
             throw new RuntimeException('Backup tidak memuat akun Owner aktif yang sedang digunakan.');
         }
+
+        return $profilePhotos;
     }
 
     /**
      * @param array<string, mixed> $payload
      */
-    private function restorePayload(array $payload): void
+    private function restorePayload(
+        array $payload,
+        bool $hasProfilePhotoArchive,
+        ProfilePhotoBackup $profilePhotoBackup,
+    ): void
     {
         $db = db_connect();
         $tables = $db->listTables();
@@ -593,6 +623,14 @@ class Administration extends BaseController
             }
             foreach ($tables as $table) {
                 foreach ($payload['tables'][$table] as $row) {
+                    if ($table === 'pengguna') {
+                        $fileName = $row['profile_photo'] ?? null;
+                        if (! is_string($fileName)
+                            || $fileName === ''
+                            || (! $hasProfilePhotoArchive && ! $profilePhotoBackup->isAvailable($fileName))) {
+                            $row['profile_photo'] = null;
+                        }
+                    }
                     if ($row !== [] && ! $db->table($table)->insert($row)) {
                         throw new RuntimeException('Gagal memulihkan data tabel ' . $table . '.');
                     }

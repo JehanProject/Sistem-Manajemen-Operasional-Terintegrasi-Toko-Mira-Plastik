@@ -11,7 +11,7 @@
 <?= $this->include('layout/sidebar') ?>
 <main class="admin-page">
     <section class="admin-heading">
-        <div><p class="admin-eyebrow">PENGELOLAAN</p><h1>Edit Akun Pengguna</h1><p>Perbarui nama, username, peran, atau kata sandi akun.</p></div>
+        <div><p class="admin-eyebrow"><span aria-hidden="true"></span>PENGELOLAAN</p><h1>Edit Akun Pengguna</h1><p>Perbarui nama, username, peran, atau kata sandi akun.</p></div>
         <a class="btn btn-outline-secondary" href="<?= site_url('pengguna') ?>">Kembali ke daftar</a>
     </section>
     <?php if ($error): ?><p class="alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>

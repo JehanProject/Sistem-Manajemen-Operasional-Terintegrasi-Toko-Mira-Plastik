@@ -8,6 +8,6 @@ class Home extends BaseController
 {
     public function index(): RedirectResponse
     {
-        return redirect()->to('/dashboard');
+        return redirect()->to(session()->get('role_code') === 'KASIR' ? '/kasir' : '/dashboard');
     }
 }

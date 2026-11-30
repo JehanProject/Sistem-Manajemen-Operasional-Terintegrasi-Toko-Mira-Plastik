@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Transaksi Penjualan - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sales-index.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sales-index.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/sales-index.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
@@ -17,7 +17,7 @@ $currentSaleType = in_array($oldSaleType, ['ECERAN', 'GROSIR'], true) ? $oldSale
 <main class="sales-page">
     <div class="sales-heading">
         <div>
-            <p class="sales-eyebrow">PENJUALAN</p>
+            <p class="sales-eyebrow"><span aria-hidden="true"></span>PENJUALAN</p>
             <h1>Transaksi Baru</h1>
             <p class="muted">Pilih barang, atur jumlah, lalu proses pembayaran.</p>
         </div>
@@ -78,20 +78,24 @@ $currentSaleType = in_array($oldSaleType, ['ECERAN', 'GROSIR'], true) ? $oldSale
                                 <span class="product-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4v10l-8 4-8-4z"/><path d="m4 7 8 4 8-4M12 11v10M8 5l8 4"/></svg>
                                 </span>
-                                <span class="product-code"><?= esc($product['product_code']) ?></span>
-                                <button class="product-add" type="button" data-add-product="<?= esc($product['product_id']) ?>" aria-label="Tambah <?= esc($product['product_name']) ?> ke keranjang">+</button>
+                                <div class="product-details">
+                                    <h3><?= esc($product['product_name']) ?></h3>
+                                    <div class="product-meta">
+                                        <span class="product-code"><?= esc($product['product_code']) ?></span>
+                                        <span class="product-unit">Satuan stok: <?= esc($product['unit_symbol']) ?></span>
+                                    </div>
+                                    <div class="product-stock">
+                                        <span class="<?= (float) $product['store_stock'] <= 0 ? 'stock-empty' : '' ?>">Toko <?= esc(format_quantity($product['store_stock'], 3)) ?></span>
+                                        <span>Gudang <?= esc(format_quantity($product['warehouse_stock'], 3)) ?></span>
+                                    </div>
+                                </div>
                             </div>
-                            <h3><?= esc($product['product_name']) ?></h3>
-                            <p class="product-unit">Satuan stok: <?= esc($product['unit_symbol']) ?></p>
                             <div class="product-prices">
                                 <span>Eceran<strong>Rp <?= esc(number_format((float) $product['retail_price'], 0, ',', '.')) ?></strong></span>
                                 <span>Grosir<strong>Rp <?= esc(number_format((float) $product['wholesale_price'], 0, ',', '.')) ?></strong></span>
+                                <p class="product-minimum">Minimum grosir <?= esc(format_quantity($product['wholesale_min_qty'], 3)) ?> <?= esc($product['unit_symbol']) ?></p>
                             </div>
-                            <div class="product-stock">
-                                <span class="<?= (float) $product['store_stock'] <= 0 ? 'stock-empty' : '' ?>">Toko <?= esc(format_quantity($product['store_stock'], 3)) ?></span>
-                                <span>Gudang <?= esc(format_quantity($product['warehouse_stock'], 3)) ?></span>
-                            </div>
-                            <p class="product-minimum">Minimum grosir <?= esc(format_quantity($product['wholesale_min_qty'], 3)) ?> <?= esc($product['unit_symbol']) ?></p>
+                            <button class="product-add" type="button" data-add-product="<?= esc($product['product_id']) ?>" aria-label="Tambah <?= esc($product['product_name']) ?> ke keranjang">+</button>
                         </article>
                     <?php endforeach ?>
                     <?php if ($products === []): ?><p class="empty catalog-empty">Belum ada barang aktif.</p><?php endif ?>
@@ -220,12 +224,11 @@ $currentSaleType = in_array($oldSaleType, ['ECERAN', 'GROSIR'], true) ? $oldSale
             <input type="hidden" name="due_date" id="customer-due-date" value="<?= esc($oldDueDate) ?>">
             <div id="customer-cart-fields" hidden></div>
             <div class="customer-dialog-header">
-                <div><h2 id="customer-dialog-title">Tambah pelanggan grosir</h2><p class="muted">Isi kode, nama, dan plafon bon awal. Setelah disimpan, pelanggan otomatis dipilih untuk transaksi ini.</p></div>
+                <div><h2 id="customer-dialog-title">Tambah pelanggan grosir</h2><p class="muted">Isi nama dan plafon bon awal. Kode pelanggan dibuat otomatis; setelah disimpan, pelanggan otomatis dipilih untuk transaksi ini.</p></div>
                 <button class="dialog-close" type="button" aria-label="Tutup">×</button>
             </div>
             <?php foreach ($customerFormErrors as $message): ?><p class="alert alert-danger" role="alert"><?= esc($message) ?></p><?php endforeach ?>
             <div class="customer-dialog-fields">
-                <div><label for="cashier-customer-code">Kode pelanggan</label><input class="form-control" id="cashier-customer-code" name="customer_code" maxlength="80" value="<?= esc((string) old('customer_code', '')) ?>" required></div>
                 <div><label for="cashier-customer-name">Nama pelanggan</label><input class="form-control" id="cashier-customer-name" name="customer_name" maxlength="150" value="<?= esc((string) old('customer_name', '')) ?>" required></div>
                 <div><label for="cashier-business-name">Nama usaha</label><input class="form-control" id="cashier-business-name" name="business_name" maxlength="150" value="<?= esc((string) old('business_name', '')) ?>"></div>
                 <div><label for="cashier-phone">Nomor telepon</label><input class="form-control" id="cashier-phone" name="phone" maxlength="40" value="<?= esc((string) old('phone', '')) ?>"></div>
@@ -268,28 +271,6 @@ $currentSaleType = in_array($oldSaleType, ['ECERAN', 'GROSIR'], true) ? $oldSale
         </form>
     </dialog>
 
-    <section class="recent-sales-panel" aria-labelledby="recent-sales-title">
-        <div class="recent-sales-heading"><div><h2 id="recent-sales-title">Transaksi terbaru</h2><p class="muted">Transaksi penjualan yang baru diproses.</p></div><a href="<?= site_url('transaksi') ?>">Lihat semua</a></div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead><tr><th>Faktur</th><th>Waktu</th><th>Jenis</th><th>Pembayaran</th><th>Total</th><th>Kasir</th><th></th></tr></thead>
-                <tbody>
-                <?php foreach ($recentSales as $sale): ?>
-                    <tr>
-                        <td><strong><?= esc($sale['invoice_number']) ?></strong></td>
-                        <td><?= esc($sale['sold_at']) ?></td>
-                        <td><?= esc($sale['sale_type']) ?></td>
-                        <td><?= esc($sale['payment_method']) ?></td>
-                        <td>Rp <?= esc(number_format((float) $sale['total_amount'], 2, ',', '.')) ?></td>
-                        <td><?= esc($sale['full_name']) ?></td>
-                        <td><a href="<?= site_url('kasir/struk/' . $sale['sale_id']) ?>">Lihat struk</a></td>
-                    </tr>
-                <?php endforeach ?>
-                <?php if ($recentSales === []): ?><tr><td colspan="7" class="empty">Belum ada transaksi.</td></tr><?php endif ?>
-                </tbody>
-            </table>
-        </div>
-    </section>
 </main>
 </div>
 </div>

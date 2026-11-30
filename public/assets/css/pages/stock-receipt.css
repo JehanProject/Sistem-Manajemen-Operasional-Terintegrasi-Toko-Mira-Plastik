@@ -1,19 +1,223 @@
-:root { font-family: inherit; color: var(--app-text); background: var(--app-background); }
-        * { box-sizing: border-box; }
-        body { margin: 0; padding: 2rem 1rem; }
-        main { max-width: 1100px; margin: auto; }
-        section { margin-bottom: 1rem; padding: 1.5rem; border-radius: .75rem; background: #fff; box-shadow: 0 8px 28px #0f172a12; }
-        h1, h2 { margin-top: 0; }
-        .notice, .error { padding: .8rem 1rem; border-radius: .5rem; }
-        .notice { background: #eff6ff; color: #1e40af; } .error { background: #fef2f2; color: #991b1b; }
-        .meta, .supplier-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
-        label { display: block; margin-bottom: .3rem; font-weight: 600; }
-        input, select { width: 100%; padding: .6rem; border: 1px solid #cbd5e1; border-radius: .4rem; font: inherit; }
-        .table-wrap { overflow-x: auto; margin-top: 1rem; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: .6rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
-        button, .button { display: inline-block; padding: .7rem .9rem; border: 0; border-radius: .4rem; background: var(--app-primary); color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
-        .secondary { background: #475569; }
-        .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
-        .muted { color: #64748b; }
-        @media (max-width: 650px) { .meta, .supplier-form { grid-template-columns: 1fr; } }
+.stock-receipt-page {
+    display: grid;
+    width: 100%;
+    max-width: 1100px;
+    align-content: start;
+    gap: 1rem;
+    margin-inline: auto;
+}
+
+.stock-receipt-page .receipt-intro-card,
+.stock-receipt-page .receipt-card {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--app-border);
+    border-radius: .9rem;
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow);
+}
+
+.stock-receipt-page .receipt-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0 0 .35rem;
+    color: var(--app-primary);
+    font-size: .64rem;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.stock-receipt-page .receipt-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.stock-receipt-page h1,
+.stock-receipt-page h2 {
+    margin: 0;
+    color: var(--app-text);
+}
+
+.stock-receipt-page h1 {
+    font-size: 1.3rem;
+    font-weight: 720;
+    letter-spacing: -.03em;
+}
+
+.stock-receipt-page h2 {
+    margin-bottom: .85rem;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.stock-receipt-page .receipt-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    margin: .75rem 0 0;
+    padding: .7rem .8rem;
+    border: 1px solid var(--app-border);
+    border-radius: .55rem;
+    background: #e8eee9;
+    color: #43574b;
+    font-size: .75rem;
+    line-height: 1.5;
+}
+
+.stock-receipt-page .receipt-notice svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    margin-top: .05rem;
+    stroke: var(--app-primary);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.stock-receipt-page .notice,
+.stock-receipt-page .error {
+    margin: .75rem 0 0;
+    padding: .7rem .8rem;
+    border-radius: .55rem;
+    font-size: .78rem;
+}
+
+.stock-receipt-page .receipt-error {
+    margin-top: 0;
+}
+
+.stock-receipt-page .supplier-form,
+.stock-receipt-page .meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+}
+
+.stock-receipt-page label {
+    display: block;
+    margin-bottom: .3rem;
+    color: #566357;
+    font-size: .72rem;
+    font-weight: 650;
+}
+
+.stock-receipt-page .form-control,
+.stock-receipt-page .form-select {
+    min-height: 2.4rem;
+    border-color: var(--app-border);
+    border-radius: .55rem;
+    background-color: #f0f3f0;
+    color: var(--app-text);
+    font-size: .77rem;
+}
+
+.stock-receipt-page .form-control::placeholder {
+    color: var(--app-muted);
+    opacity: 1;
+}
+
+.stock-receipt-page .form-control:focus,
+.stock-receipt-page .form-select:focus {
+    border-color: #82c6a4;
+    box-shadow: 0 0 0 3px #1682571c;
+}
+
+.stock-receipt-page .table-wrap {
+    min-width: 0;
+    overflow-x: auto;
+    margin-top: .85rem;
+    border: 1px solid var(--app-border);
+    border-radius: .65rem;
+}
+
+.stock-receipt-page .receipt-lines-table {
+    min-width: 620px;
+    margin: 0;
+    --bs-table-bg: #f0f3f0;
+    --bs-table-striped-bg: #e8eee9;
+    --bs-table-hover-bg: #e3ebe4;
+    --bs-table-color: var(--app-text);
+    font-size: .76rem;
+}
+
+.stock-receipt-page .receipt-lines-table th {
+    padding: .65rem .7rem;
+    border-bottom: 1px solid var(--app-border);
+    background: #e8eee9;
+    color: #566357;
+    font-size: .68rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.stock-receipt-page .receipt-lines-table td {
+    min-width: 0;
+    padding: .55rem .65rem;
+    border-bottom-color: var(--app-border);
+    vertical-align: middle;
+}
+
+.stock-receipt-page .receipt-lines-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.stock-receipt-page .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: .9rem;
+}
+
+.stock-receipt-page .actions .btn,
+.stock-receipt-page .supplier-form .btn {
+    min-height: 2.4rem;
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+.stock-receipt-page .receipt-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--app-border);
+    background: #fff;
+    color: var(--app-primary);
+    text-decoration: none;
+}
+
+.stock-receipt-page .receipt-back-link:hover {
+    border-color: var(--app-primary);
+    background: #f4f8f5;
+    color: var(--app-primary-hover);
+}
+
+.stock-receipt-page .muted {
+    margin: .75rem 0 0;
+    color: var(--app-muted);
+    font-size: .76rem;
+}
+
+@media (max-width: 650px) {
+    .stock-receipt-page .receipt-intro-card,
+    .stock-receipt-page .receipt-card {
+        padding: 1rem;
+    }
+
+    .stock-receipt-page .supplier-form,
+    .stock-receipt-page .meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stock-receipt-page .actions {
+        flex-direction: column;
+    }
+
+    .stock-receipt-page .actions .btn {
+        width: 100%;
+    }
+}

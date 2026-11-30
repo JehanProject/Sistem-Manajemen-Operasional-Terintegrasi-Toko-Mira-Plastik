@@ -15,16 +15,6 @@ class Sales extends BaseController
         helper(['form', 'inventory']);
         $db = db_connect();
 
-        $salesBuilder = $db->table('penjualan')
-            ->select('penjualan.sale_id, penjualan.invoice_number, penjualan.sale_type, penjualan.payment_method, penjualan.total_amount, penjualan.sold_at, pengguna.full_name')
-            ->join('pengguna', 'pengguna.user_id = penjualan.cashier_id')
-            ->where('penjualan.status', 'POSTED')
-            ->orderBy('penjualan.sale_id', 'DESC')
-            ->limit(20);
-        if (session()->get('role_code') === 'KASIR') {
-            $salesBuilder->where('penjualan.cashier_id', (int) session()->get('user_id'));
-        }
-
         $oldProductIds = old('product_id');
         $oldQuantities = old('quantity');
         $customerCart = session()->getFlashdata('checkout_cart');
@@ -117,7 +107,6 @@ class Sales extends BaseController
             'oldDueDate' => (string) old('due_date', (string) $this->request->getGet('due_date')),
             'oldPaymentMethod' => (string) old('payment_method', $selectedPaymentMethod),
             'roleCode' => (string) session()->get('role_code'),
-            'recentSales' => $salesBuilder->get()->getResultArray(),
             'oldCart' => [
                 'product_ids' => is_array($cartProductIds) ? array_values($cartProductIds) : [],
                 'quantities' => is_array($cartQuantities) ? array_values($cartQuantities) : [],

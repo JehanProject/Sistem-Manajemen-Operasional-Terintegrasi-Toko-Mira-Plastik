@@ -32,6 +32,10 @@ class DatabaseBackup
             $tableData[$table] = $db->table($table)->get()->getResultArray();
         }
 
+        $profilePhotoBackup = new ProfilePhotoBackup();
+        $profilePhotos = $profilePhotoBackup->capture();
+        $profilePhotoBackup->assertReferencesAvailable($tableData['pengguna'] ?? [], $profilePhotos);
+
         $payload = [
             'format' => 'mira-plastik-json-backup',
             'version' => 1,
@@ -39,10 +43,18 @@ class DatabaseBackup
             'created_at' => date(DATE_ATOM),
             'schema' => $schema,
             'tables' => $tableData,
+            'profile_photos' => $profilePhotos,
         ];
         $json = json_encode($payload, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+        if (strlen($json) > 100 * 1024 * 1024) {
+            throw new RuntimeException('File backup melebihi batas unggah restore 100 MB.');
+        }
         $path = $directory . DIRECTORY_SEPARATOR . 'mira-backup-' . date('Ymd-His') . '.json';
-        if (file_put_contents($path, $json, LOCK_EX) === false) {
+        $written = file_put_contents($path, $json, LOCK_EX);
+        if ($written !== strlen($json)) {
+            if (is_file($path) && ! unlink($path)) {
+                log_message('error', 'File backup parsial tidak dapat dihapus: {path}', ['path' => basename($path)]);
+            }
             throw new RuntimeException('File backup tidak dapat ditulis.');
         }
         @chmod($path, 0600);

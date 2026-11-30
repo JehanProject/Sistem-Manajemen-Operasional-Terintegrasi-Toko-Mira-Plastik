@@ -1,20 +1,33 @@
 <?php
 $appRoleCode = (string) session()->get('role_code');
 $appUserId = (int) session()->get('user_id');
-$appUnreadNotificationCount = db_connect()->table('notifikasi_pengguna')
-    ->where('user_id', $appUserId)
-    ->where('is_read', false)
-    ->countAllResults();
+$appNotificationSummary = db_connect()->query(
+    'SELECT u.profile_photo,
+            COALESCE(MAX(n.notification_id), 0) AS latest_id,
+            COALESCE(SUM(CASE WHEN n.is_read = 0 THEN 1 ELSE 0 END), 0) AS unread_count
+     FROM pengguna AS u
+     LEFT JOIN notifikasi_pengguna AS n ON n.user_id = u.user_id
+     WHERE u.user_id = ?
+     GROUP BY u.user_id, u.profile_photo',
+    [$appUserId],
+)->getRowArray();
+$appLatestNotificationId = (int) $appNotificationSummary['latest_id'];
+$appUnreadNotificationCount = (int) $appNotificationSummary['unread_count'];
+$appProfilePhoto = is_string($appNotificationSummary['profile_photo']) ? $appNotificationSummary['profile_photo'] : null;
+$appProfilePhotoUrl = $appProfilePhoto !== null && $appProfilePhoto !== ''
+    ? site_url('profil/foto/' . $appUserId . '/' . $appProfilePhoto)
+    : null;
 $appCurrentPath = trim((string) service('uri')->getPath(), '/');
 $appCurrentPath = preg_replace('#^index\.php/?#', '', $appCurrentPath) ?? $appCurrentPath;
-$appSummaryNavigation = [
-    [
+$appSummaryNavigation = [];
+if ($appRoleCode !== 'KASIR') {
+    $appSummaryNavigation[] = [
         'label' => $appRoleCode === 'OWNER' ? 'Dashboard Owner' : 'Dashboard',
         'url' => 'dashboard',
         'match' => 'dashboard',
         'icon' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-    ],
-];
+    ];
+}
 if (in_array($appRoleCode, ['OWNER', 'KASIR'], true)) {
     $appSummaryNavigation[] = [
         'label' => 'Persetujuan Void/Retur',
@@ -58,24 +71,26 @@ $appNavigation[] = [
     'exact' => true,
     'icon' => '<path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3M8 12h8m-8 4h5"/>',
 ];
-$appNavigation[] = [
-    'label' => 'Mutasi Stok',
-    'url' => 'stok/mutasi',
-    'match' => 'stok/mutasi',
-    'icon' => '<path d="M7 7h13l-3-3m3 3-3 3M17 17H4l3 3m-3-3 3-3"/>',
-];
-$appNavigation[] = [
-    'label' => 'Penyesuaian Stok',
-    'url' => 'stok/penyesuaian',
-    'match' => 'stok/penyesuaian',
-    'icon' => '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
-];
-$appNavigation[] = [
-    'label' => 'Riwayat Pergerakan Stok',
-    'url' => 'stok/riwayat',
-    'match' => 'stok/riwayat',
-    'icon' => '<path d="M4 7h16M4 12h11M4 17h7"/><circle cx="18" cy="16" r="3"/><path d="M18 14v2l1 1"/>',
-];
+if ($appRoleCode !== 'KASIR') {
+    $appNavigation[] = [
+        'label' => 'Mutasi Stok',
+        'url' => 'stok/mutasi',
+        'match' => 'stok/mutasi',
+        'icon' => '<path d="M7 7h13l-3-3m3 3-3 3M17 17H4l3 3m-3-3 3-3"/>',
+    ];
+    $appNavigation[] = [
+        'label' => 'Penyesuaian Stok',
+        'url' => 'stok/penyesuaian',
+        'match' => 'stok/penyesuaian',
+        'icon' => '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+    ];
+    $appNavigation[] = [
+        'label' => 'Riwayat Pergerakan Stok',
+        'url' => 'stok/riwayat',
+        'match' => 'stok/riwayat',
+        'icon' => '<path d="M4 7h16M4 12h11M4 17h7"/><circle cx="18" cy="16" r="3"/><path d="M18 14v2l1 1"/>',
+    ];
+}
 $appReportNavigation = $appRoleCode === 'OWNER'
     ? [
         ['label' => 'Laporan Penjualan', 'url' => 'laporan/penjualan', 'match' => 'laporan/penjualan', 'icon' => '<path d="M4 19V5m0 14h16"/><path d="m7 15 3-4 3 2 5-7"/>'],
@@ -110,6 +125,7 @@ $appUserInitials = strtoupper(
     . (count($appUserNameParts) > 1 ? mb_substr($appUserNameParts[1], 0, 1) : ''),
 );
 $appPageLabel = 'Dashboard ' . (string) (session()->get('role_name') ?: 'Toko');
+$sidebarCollapseStorageKey = 'mira-sidebar-collapsed-' . $appUserId;
 $appIsActive = static function (string $match, bool $includeNested = true) use ($appCurrentPath): bool {
     return $appCurrentPath === $match || ($includeNested && str_starts_with($appCurrentPath, $match . '/'));
 };
@@ -129,16 +145,32 @@ if (preg_match('#^kasir/struk/\d+/penyesuaian$#', $appCurrentPath) === 1) {
     $appPageLabel = 'Notifikasi';
 }
 ?>
+<script>
+try {
+    if (
+        window.matchMedia('(min-width: 901px)').matches
+        && window.localStorage.getItem(<?= json_encode($sidebarCollapseStorageKey, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>) === 'true'
+    ) {
+        document.documentElement.classList.add('sidebar-collapsed-preference');
+    }
+} catch (error) {
+    console.error('Gagal membaca preferensi sidebar lokal.', error);
+}
+</script>
 <div class="app-shell">
     <aside class="app-sidebar" id="app-sidebar" aria-label="Navigasi utama">
-        <a class="app-brand" href="<?= site_url('dashboard') ?>">
-            <span class="app-brand-mark" aria-hidden="true">M</span>
-            <span><span class="app-brand-name">Toko Mira Plastik</span><span class="app-brand-caption">Operasional terintegrasi</span></span>
-        </a>
+        <div class="app-brand">
+            <button class="app-brand-toggle" type="button" aria-label="Ciutkan sidebar" title="Ciutkan sidebar" aria-controls="app-sidebar" aria-expanded="true">
+                <img class="app-brand-mark" src="<?= esc(base_url('assets/logo%20mira%20plastik.svg') . '?v=' . filemtime(FCPATH . 'assets/logo mira plastik.svg')) ?>" alt="">
+            </button>
+            <a class="app-brand-link" href="<?= site_url($appRoleCode === 'KASIR' ? 'kasir' : 'dashboard') ?>">
+                <span><span class="app-brand-name">Toko Mira Plastik</span><span class="app-brand-caption">Operasional Terintegrasi</span></span>
+            </a>
+        </div>
         <div class="app-nav-label">Ringkasan</div>
         <nav class="app-nav" aria-label="Ringkasan">
             <?php foreach ($appSummaryNavigation as $item): ?>
-                <a class="app-nav-link" href="<?= site_url($item['url']) ?>" <?= $appIsActive($item['match'], ! ($item['exact'] ?? false)) ? 'aria-current="page"' : '' ?>>
+                <a class="app-nav-link" href="<?= site_url($item['url']) ?>" aria-label="<?= esc($item['label'], 'attr') ?>" title="<?= esc($item['label'], 'attr') ?>" <?= $appIsActive($item['match'], ! ($item['exact'] ?? false)) ? 'aria-current="page"' : '' ?>>
                     <span class="app-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $item['icon'] ?></svg></span>
                     <span><?= esc($item['label']) ?></span>
                 </a>
@@ -148,7 +180,7 @@ if (preg_match('#^kasir/struk/\d+/penyesuaian$#', $appCurrentPath) === 1) {
             <div class="app-nav-label">Operasional toko</div>
             <nav class="app-nav" aria-label="Operasional toko">
                 <?php foreach ($appNavigation as $item): ?>
-                    <a class="app-nav-link" href="<?= site_url($item['url']) ?>" <?= $appIsActive($item['match'], ! ($item['exact'] ?? false)) ? 'aria-current="page"' : '' ?>>
+                    <a class="app-nav-link" href="<?= site_url($item['url']) ?>" aria-label="<?= esc($item['label'], 'attr') ?>" title="<?= esc($item['label'], 'attr') ?>" <?= $appIsActive($item['match'], ! ($item['exact'] ?? false)) ? 'aria-current="page"' : '' ?>>
                         <span class="app-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $item['icon'] ?></svg></span>
                         <span><?= esc($item['label']) ?></span>
                     </a>
@@ -159,7 +191,7 @@ if (preg_match('#^kasir/struk/\d+/penyesuaian$#', $appCurrentPath) === 1) {
             <div class="app-nav-label">Laporan</div>
             <nav class="app-nav" aria-label="Laporan">
                 <?php foreach ($appReportNavigation as $item): ?>
-                    <a class="app-nav-link" href="<?= site_url($item['url']) ?>" <?= $appIsActive($item['match']) ? 'aria-current="page"' : '' ?>>
+                    <a class="app-nav-link" href="<?= site_url($item['url']) ?>" aria-label="<?= esc($item['label'], 'attr') ?>" title="<?= esc($item['label'], 'attr') ?>" <?= $appIsActive($item['match']) ? 'aria-current="page"' : '' ?>>
                         <span class="app-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $item['icon'] ?></svg></span>
                         <span><?= esc($item['label']) ?></span>
                     </a>
@@ -170,7 +202,7 @@ if (preg_match('#^kasir/struk/\d+/penyesuaian$#', $appCurrentPath) === 1) {
             <div class="app-nav-label">Pengelolaan</div>
             <nav class="app-nav" aria-label="Pengelolaan">
                 <?php foreach ($appManagementNavigation as $item): ?>
-                    <a class="app-nav-link" href="<?= site_url($item['url']) ?>" <?= $appIsActive($item['match']) ? 'aria-current="page"' : '' ?>>
+                    <a class="app-nav-link" href="<?= site_url($item['url']) ?>" aria-label="<?= esc($item['label'], 'attr') ?>" title="<?= esc($item['label'], 'attr') ?>" <?= $appIsActive($item['match']) ? 'aria-current="page"' : '' ?>>
                         <span class="app-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $item['icon'] ?></svg></span>
                         <span><?= esc($item['label']) ?></span>
                     </a>
@@ -189,7 +221,7 @@ if (preg_match('#^kasir/struk/\d+/penyesuaian$#', $appCurrentPath) === 1) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
             <nav class="app-breadcrumb" aria-label="Breadcrumb">
-                <a href="<?= site_url('dashboard') ?>" class="app-breadcrumb-home">
+                <a href="<?= site_url($appRoleCode === 'KASIR' ? 'kasir' : 'dashboard') ?>" class="app-breadcrumb-home">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>
                     <span>Toko Mira Plastik</span>
                 </a>
@@ -197,12 +229,12 @@ if (preg_match('#^kasir/struk/\d+/penyesuaian$#', $appCurrentPath) === 1) {
                 <span class="app-breadcrumb-current" aria-current="page"><?= esc($appPageLabel) ?></span>
             </nav>
             <div class="app-user-area">
-                <a class="app-notification" href="<?= site_url('notifikasi') ?>" aria-label="Notifikasi<?= $appUnreadNotificationCount > 0 ? ': ' . $appUnreadNotificationCount . ' belum dibaca' : '' ?>" title="Notifikasi">
+                <a class="app-notification" href="<?= site_url('notifikasi') ?>" data-notification-link data-user-id="<?= esc((string) $appUserId) ?>" data-last-notification-id="<?= esc((string) $appLatestNotificationId) ?>" data-poll-url="<?= esc(site_url('notifikasi/pembaruan'), 'attr') ?>" aria-label="Notifikasi<?= $appUnreadNotificationCount > 0 ? ': ' . $appUnreadNotificationCount . ' belum dibaca' : '' ?>" title="Notifikasi">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
                     <?php if ($appUnreadNotificationCount > 0): ?><span class="app-notification-count"><?= esc((string) min($appUnreadNotificationCount, 99)) ?><?= $appUnreadNotificationCount > 99 ? '+' : '' ?></span><?php endif ?>
                 </a>
                 <a class="app-user app-user-profile-link" href="<?= site_url('profil') ?>" aria-label="Kelola profil">
-                    <span class="app-user-avatar" aria-hidden="true"><?= esc($appUserInitials) ?></span>
+                    <span class="app-user-avatar" aria-hidden="true"><?php if ($appProfilePhotoUrl): ?><img src="<?= esc($appProfilePhotoUrl, 'attr') ?>" alt=""><?php else: ?><?= esc($appUserInitials) ?><?php endif ?></span>
                     <span><span class="app-user-name"><?= esc($appUserDisplayName) ?></span><span class="app-user-role"><?= esc(session()->get('role_name')) ?> · Profil</span></span>
                 </a>
                 <form method="post" action="<?= site_url('logout') ?>">
@@ -213,3 +245,4 @@ if (preg_match('#^kasir/struk/\d+/penyesuaian$#', $appCurrentPath) === 1) {
                 </form>
             </div>
         </header>
+        <div class="app-notification-toasts" data-notification-toast-container role="status" aria-live="polite" aria-relevant="additions" aria-label="Notifikasi baru"></div>

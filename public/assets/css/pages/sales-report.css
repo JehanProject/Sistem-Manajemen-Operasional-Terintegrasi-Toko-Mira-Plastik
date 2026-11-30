@@ -1,0 +1,148 @@
+.sales-report-page .ops-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .64rem;
+}
+
+.sales-report-page .ops-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.sales-report-export {
+    display: inline-flex;
+    min-height: 2.4rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .45rem .8rem;
+    border: 1px solid #004532;
+    border-radius: .55rem;
+    background: #004532;
+    color: #fff;
+    font-size: .73rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.sales-report-export svg {
+    width: .95rem;
+    height: .95rem;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.sales-report-export:hover {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.sales-report-filter-panel {
+    padding: .85rem 1rem;
+}
+
+.sales-report-filter-panel .ops-filter {
+    gap: .6rem;
+    margin: 0;
+}
+
+.sales-report-filter-panel .ops-filter label {
+    min-width: 10rem;
+    gap: .3rem;
+    font-size: .7rem;
+}
+
+.sales-report-filter-panel .form-control {
+    min-height: 2.25rem;
+    border-color: var(--app-border);
+    border-radius: .5rem;
+    background: #f0f3f0;
+    font-size: .74rem;
+}
+
+.sales-report-filter-panel .ops-filter .btn {
+    min-height: 2.25rem;
+    padding: .4rem .8rem;
+    font-size: .72rem;
+}
+
+.sales-report-metrics {
+    gap: .75rem;
+}
+
+.sales-report-metrics .ops-metric {
+    gap: .22rem;
+    padding: .9rem 1rem;
+}
+
+.sales-report-metrics .ops-metric > span {
+    font-size: .72rem;
+}
+
+.sales-report-metrics .ops-metric small {
+    font-size: .66rem;
+}
+
+.sales-report-chart-panel .ops-panel-heading {
+    margin-bottom: .65rem;
+}
+
+.sales-report-chart-panel .ops-chart {
+    padding-top: .75rem;
+}
+
+.sales-report-chart-panel .ops-chart-track {
+    background: #e3ebe4;
+}
+
+.sales-report-chart-panel .ops-chart-bar {
+    background: #004532;
+}
+
+.sales-report-chart-panel .ops-chart-column strong {
+    color: #53645a;
+    font-size: .6rem;
+    font-weight: 650;
+}
+
+.sales-report-chart-panel .ops-chart-column small {
+    color: #64746a;
+    font-size: .66rem;
+}
+
+@media (max-width: 650px) {
+    .sales-report-page .ops-heading {
+        align-items: flex-start;
+    }
+
+    .sales-report-export {
+        min-height: 2.3rem;
+    }
+
+    .sales-report-filter-panel {
+        padding: .85rem;
+    }
+
+    .sales-report-filter-panel .ops-filter label {
+        width: 100%;
+    }
+
+    .sales-report-filter-panel .ops-filter .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .app-breadcrumb {
+        display: none;
+    }
+}

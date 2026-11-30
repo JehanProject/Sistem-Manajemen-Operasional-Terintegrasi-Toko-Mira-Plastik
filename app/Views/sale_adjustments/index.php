@@ -5,34 +5,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Persetujuan Void/Retur - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sale-adjustments.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sale-adjustments.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/sale-adjustments.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
-<main>
-    <div class="toolbar">
+<main class="sale-approvals-page">
+    <?php
+    $pendingAdjustmentCount = count(array_filter(
+        $adjustments,
+        static fn (array $adjustment): bool => $adjustment['status'] === 'PENDING',
+    ));
+    $statusLabels = [
+        'PENDING' => 'Menunggu',
+        'APPROVED' => 'Disetujui',
+        'REJECTED' => 'Ditolak',
+    ];
+    ?>
+    <div class="toolbar approval-toolbar">
         <div>
+            <p class="approval-eyebrow"><span aria-hidden="true"></span> RINGKASAN TOKO <span aria-hidden="true">·</span> PERSETUJUAN</p>
             <h1>Persetujuan Void/Retur</h1>
             <p class="muted">Tinjau pengajuan, periksa refund tertunda, dan catat pengembalian uang yang telah dilakukan.</p>
         </div>
-        <a class="button btn btn-secondary" href="<?= site_url('kasir') ?>">Kasir</a>
+        <a class="button btn approval-cashier" href="<?= site_url('kasir') ?>">Kasir</a>
     </div>
 
     <?php if ($success): ?><p class="alert alert-success" role="status"><?= esc($success) ?></p><?php endif ?>
     <?php if ($error): ?><p class="alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>
 
-    <section class="panel card">
-        <h2>Daftar pengajuan</h2>
+    <section class="panel card approval-panel">
+        <div class="approval-panel-heading">
+            <h2>Daftar pengajuan</h2>
+            <span class="approval-pending-count"><?= esc(number_format($pendingAdjustmentCount, 0, ',', '.')) ?> Menunggu</span>
+        </div>
         <div class="table-wrap">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle approval-table">
                 <thead><tr><th>Faktur / waktu</th><th>Jenis / alasan</th><th>Pemohon</th><th>Status</th><th>Nilai retur</th><th>Tindakan / refund</th></tr></thead>
                 <tbody>
                 <?php foreach ($adjustments as $adjustment): ?>
                     <tr>
-                        <td><a href="<?= site_url('kasir/struk/' . $adjustment['sale_id']) ?>"><?= esc($adjustment['invoice_number']) ?></a><br><span class="muted"><?= esc($adjustment['requested_at']) ?></span></td>
                         <td>
-                            <?= esc($adjustment['adjustment_type']) ?><br>
-                            <?= nl2br(esc($adjustment['reason'])) ?>
+                            <a class="approval-invoice" href="<?= site_url('kasir/struk/' . $adjustment['sale_id']) ?>"><?= esc($adjustment['invoice_number']) ?></a>
+                            <span class="approval-cell-detail"><?= esc($adjustment['requested_at']) ?></span>
+                        </td>
+                        <td>
+                            <span class="approval-type <?= $adjustment['adjustment_type'] === 'RETUR' ? 'is-return' : 'is-void' ?>"><?= esc($adjustment['adjustment_type']) ?></span>
+                            <span class="approval-reason"><?= nl2br(esc($adjustment['reason'])) ?></span>
                             <ul class="adjustment-items">
                                 <?php foreach ($adjustment['details'] as $detail): ?>
                                     <li>
@@ -44,16 +62,19 @@
                             </ul>
                         </td>
                         <td><?= esc($adjustment['requester_name']) ?></td>
-                        <td><?= esc($adjustment['status']) ?><?= $adjustment['approver_name'] ? '<br><span class="muted">' . esc($adjustment['approver_name']) . '</span>' : '' ?></td>
-                        <td>Rp <?= esc(number_format((float) $adjustment['refund_amount'], 2, ',', '.')) ?></td>
+                        <td>
+                            <span class="approval-status is-<?= esc(strtolower($adjustment['status'])) ?>"><?= esc($statusLabels[$adjustment['status']] ?? $adjustment['status']) ?></span>
+                            <?php if ($adjustment['approver_name']): ?><span class="approval-cell-detail"><?= esc($adjustment['approver_name']) ?></span><?php endif ?>
+                        </td>
+                        <td class="approval-amount">Rp <?= esc(number_format((float) $adjustment['refund_amount'], 2, ',', '.')) ?></td>
                         <td>
                             <?php if ($adjustment['status'] === 'PENDING'): ?>
                                 <form class="decision-form" method="post" action="<?= site_url('persetujuan/' . $adjustment['sale_adjustment_id'] . '/keputusan') ?>">
                                     <?= csrf_field() ?>
-                                    <button class="btn btn-primary" name="decision" value="APPROVED" type="submit">Setujui</button>
+                                    <button class="btn btn-approve" name="decision" value="APPROVED" type="submit">Setujui</button>
                                     <label class="form-label" for="decision-reason-<?= esc($adjustment['sale_adjustment_id']) ?>">Alasan jika ditolak</label>
                                     <input class="form-control" id="decision-reason-<?= esc($adjustment['sale_adjustment_id']) ?>" name="decision_reason" maxlength="1000" placeholder="Wajib diisi untuk penolakan">
-                                    <button class="btn btn-outline-danger" name="decision" value="REJECTED" type="submit">Tolak</button>
+                                    <button class="btn btn-reject" name="decision" value="REJECTED" type="submit">Tolak</button>
                                 </form>
                             <?php elseif ($adjustment['status'] === 'APPROVED' && (float) $adjustment['pending_refund'] > 0): ?>
                                 <strong class="refund-pending">Refund tertunda: Rp <?= esc(number_format((float) $adjustment['pending_refund'], 2, ',', '.')) ?></strong>
@@ -73,7 +94,7 @@
                                                 </option>
                                             <?php endforeach ?>
                                         </select>
-                                        <button class="btn btn-secondary" type="submit">Catat refund penuh</button>
+                                        <button class="btn btn-refund" type="submit">Catat refund penuh</button>
                                     </form>
                                 <?php else: ?>
                                     <p class="muted">Akun kas/bank aktif belum tersedia.</p>

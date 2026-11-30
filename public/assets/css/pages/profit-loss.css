@@ -1,0 +1,88 @@
+.profit-loss-page .ops-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.profit-loss-page .ops-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.profit-loss-export {
+    display: inline-flex;
+    min-height: 2.4rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .45rem .8rem;
+    border: 1px solid #004532;
+    border-radius: .55rem;
+    background: #004532;
+    color: #fff;
+    font-size: .73rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profit-loss-export svg {
+    width: .95rem;
+    height: .95rem;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.profit-loss-export:hover,
+.profit-loss-export:focus {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.profit-loss-filter-submit {
+    min-height: 2.4rem;
+    border: 1px solid #004532;
+    background: #004532;
+    color: #fff;
+    font-weight: 700;
+}
+
+.profit-loss-filter-submit:hover,
+.profit-loss-filter-submit:focus {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.profit-loss-metrics .ops-metric:not(.ops-metric-emphasis) {
+    background: #fff;
+}
+
+.profit-loss-metrics .ops-metric strong {
+    color: #005b43;
+}
+
+.profit-loss-metrics .profit-loss-net-metric {
+    background: #e3ebe5;
+}
+
+.profit-loss-metrics .profit-loss-net-metric strong {
+    color: var(--app-primary);
+}
+
+.profit-loss-detail-panel .ops-calculation > div {
+    padding: .65rem 0;
+}
+
+@media (max-width: 650px) {
+    .profit-loss-page .ops-heading .profit-loss-export {
+        width: 100%;
+    }
+}

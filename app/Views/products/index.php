@@ -19,14 +19,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Barang dan Stok - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/products-index.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/products-index.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/products-index.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
 <main class="products-page">
     <section class="products-heading">
         <div>
-            <p class="products-eyebrow">Persediaan</p>
+            <p class="products-eyebrow"><span aria-hidden="true"></span>PERSEDIAAN</p>
             <h1>Data barang</h1>
             <p class="products-subtitle">Kelola informasi produk, harga, dan ketersediaan stok toko serta gudang.</p>
         </div>
@@ -140,7 +140,7 @@
                 <input class="form-check-input" type="checkbox" name="status" value="all" <?= $showInactive ? 'checked' : '' ?>>
                 Tampilkan barang nonaktif
             </label>
-            <button class="products-button products-button-secondary" type="submit">Cari</button>
+            <button class="products-button products-search-submit" type="submit">Cari</button>
         </form>
 
         <div class="products-table-wrap">
