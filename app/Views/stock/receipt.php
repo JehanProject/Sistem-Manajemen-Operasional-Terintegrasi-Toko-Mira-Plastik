@@ -5,21 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Penerimaan Barang - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/stock-receipt.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/stock-receipt.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/stock-receipt.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
-<main>
-    <section class="card p-4 shadow-sm border-0">
+<main class="stock-receipt-page">
+    <section class="receipt-intro-card">
+        <p class="receipt-eyebrow"><span aria-hidden="true"></span>PENGELOLAAN STOK</p>
         <h1>Penerimaan barang dari pemasok</h1>
-        <p class="notice alert alert-info">Penerimaan menambah stok GUDANG, menghitung ulang rata-rata HPP, dan mencatat pembelian sebagai kas keluar sesuai ruang lingkup sistem. Setiap pemasok perlu memiliki akun pembayaran yang aktif.</p>
+        <p class="receipt-notice"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5m0-8h.01"></path></svg><span>Penerimaan menambah stok GUDANG, menghitung ulang rata-rata HPP, dan mencatat pembelian sebagai kas keluar sesuai ruang lingkup sistem. Setiap pemasok perlu memiliki akun pembayaran yang aktif.</span></p>
         <?php if (isset($success) && $success): ?><p class="notice alert alert-success" role="status"><?= esc($success) ?></p><?php endif ?>
         <?php if (isset($error) && $error): ?><p class="error alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>
     </section>
 
-    <section class="card p-4 shadow-sm border-0">
+    <section class="receipt-card">
         <h2>Tambah pemasok</h2>
-        <form method="post" action="<?= site_url('stok/pemasok') ?>" class="supplier-form">
+        <form method="post" action="<?= site_url('stok/pemasok') ?>" class="supplier-form receipt-supplier-form">
             <?= csrf_field() ?>
             <div><label for="supplier_code">Kode pemasok</label><input class="form-control" id="supplier_code" name="supplier_code" maxlength="80" required></div>
             <div><label for="supplier_name">Nama distributor/pemasok</label><input class="form-control" id="supplier_name" name="supplier_name" maxlength="150" required></div>
@@ -29,10 +30,10 @@
         </form>
     </section>
 
-    <section class="card p-4 shadow-sm border-0">
+    <section class="receipt-card">
         <h2>Catat penerimaan</h2>
-        <?php foreach ($errors as $message): ?><p class="error alert alert-danger" role="alert"><?= esc($message) ?></p><?php endforeach ?>
-        <form method="post" action="<?= site_url('stok/penerimaan') ?>">
+        <?php foreach ($errors as $message): ?><p class="error alert alert-danger receipt-error" role="alert"><?= esc($message) ?></p><?php endforeach ?>
+        <form method="post" action="<?= site_url('stok/penerimaan') ?>" class="receipt-posting-form">
             <?= csrf_field() ?>
             <div class="meta">
                 <div><label for="supplier_id">Pemasok</label><select class="form-select" id="supplier_id" name="supplier_id" required><option value="">Pilih pemasok</option><?php foreach ($suppliers as $supplier): ?><option value="<?= esc($supplier['supplier_id']) ?>"><?= esc($supplier['supplier_code']) ?> · <?= esc($supplier['supplier_name']) ?></option><?php endforeach ?></select></div>
@@ -41,7 +42,7 @@
                 <div><label for="invoice_number">Nomor faktur (opsional)</label><input class="form-control" id="invoice_number" name="invoice_number" maxlength="100"></div>
             </div>
             <div class="table-wrap">
-                <table class="table table-striped align-middle">
+                <table class="table align-middle receipt-lines-table">
                     <thead><tr><th>Barang</th><th>Jumlah diterima</th><th>Harga beli/unit (Rp)</th></tr></thead>
                     <tbody id="receipt-lines">
                     <?php for ($i = 0; $i < 5; $i++): ?>
@@ -55,9 +56,9 @@
                 </table>
             </div>
             <div class="actions">
-                <button type="button" class="secondary btn btn-secondary" id="add-line">Tambah baris</button>
+                <button type="button" class="btn btn-outline-primary receipt-add-line" id="add-line">Tambah baris</button>
                 <button class="btn btn-primary" type="submit">Posting penerimaan</button>
-                <a class="button secondary btn btn-secondary" href="<?= site_url('stok') ?>">Kembali ke stok</a>
+                <a class="btn receipt-back-link" href="<?= site_url('stok') ?>">Kembali ke stok</a>
             </div>
         </form>
         <?php if ($suppliers === []): ?><p class="muted">Tambahkan pemasok sebelum mencatat penerimaan.</p><?php endif ?>

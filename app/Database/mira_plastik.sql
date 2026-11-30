@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS pengguna (
     username VARCHAR(100) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(150) NOT NULL,
+    profile_photo VARCHAR(50) NULL,
     failed_login_attempts INT UNSIGNED NOT NULL DEFAULT 0,
     locked_until DATETIME NULL,
     last_login_at DATETIME NULL,

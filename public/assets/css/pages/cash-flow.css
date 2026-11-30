@@ -1,0 +1,98 @@
+.cash-flow-page .ops-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.cash-flow-page .ops-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.cash-flow-page .cash-flow-money-metric strong {
+    color: #006244;
+}
+
+.cash-flow-entry-panel > summary .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+}
+
+.cash-flow-entry-panel > summary .btn svg {
+    width: .9rem;
+    height: .9rem;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+.cash-flow-filter-submit {
+    min-height: 2.4rem;
+    border: 1px solid #004532;
+    background: #004532;
+    color: #fff;
+    font-weight: 700;
+}
+
+.cash-flow-filter-submit:hover,
+.cash-flow-filter-submit:focus {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.cash-flow-table {
+    min-width: 900px;
+    font-size: .78rem !important;
+}
+
+.cash-flow-table thead th {
+    border-bottom: 1px solid var(--app-border);
+    background: #e8eee9;
+    color: #566357;
+    font-size: .7rem;
+    white-space: nowrap;
+}
+
+.cash-flow-table td {
+    vertical-align: middle;
+}
+
+.cash-flow-table .cash-flow-date,
+.cash-flow-table .cash-flow-category,
+.cash-flow-table .cash-flow-account,
+.cash-flow-table .cash-flow-recorder,
+.cash-flow-table .cash-flow-amount {
+    white-space: nowrap;
+}
+
+.cash-flow-table .cash-flow-date {
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-flow-table .cash-flow-note {
+    min-width: 14rem;
+    max-width: 30rem;
+    overflow-wrap: anywhere;
+}
+
+.cash-flow-table .cash-flow-amount {
+    color: #006244;
+    font-weight: 700;
+    text-align: right;
+}
+
+@media (max-width: 650px) {
+    .cash-flow-entry-panel > summary .btn {
+        width: 100%;
+    }
+
+    .cash-flow-table {
+        min-width: 850px;
+    }
+}

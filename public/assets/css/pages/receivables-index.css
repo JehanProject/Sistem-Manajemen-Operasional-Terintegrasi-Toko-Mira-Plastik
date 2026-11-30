@@ -6,7 +6,7 @@ main.receivables-page {
 
 .receivables-page .toolbar {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1.25rem;
     margin-bottom: 1.35rem;
@@ -19,11 +19,22 @@ main.receivables-page {
 
 .page-eyebrow,
 .panel-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
     margin: 0 0 .35rem;
     color: var(--app-primary);
     font-size: .67rem;
     font-weight: 750;
     letter-spacing: .1em;
+}
+
+.page-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
 }
 
 .receivables-page .toolbar h1 {
@@ -53,7 +64,44 @@ main.receivables-page {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: .4rem;
+    padding-inline: .8rem;
+    border-radius: .6rem;
     white-space: nowrap;
+}
+
+.page-actions .button svg {
+    width: .95rem;
+    height: .95rem;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.receivables-cashier {
+    border-color: #004532;
+    background: #004532;
+    color: #fff;
+}
+
+.receivables-cashier:hover {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.receivables-secondary {
+    border-color: #c6d2c8;
+    background: var(--app-surface);
+    color: #176747;
+}
+
+.receivables-secondary:hover {
+    border-color: #9ebba6;
+    background: #e3ebe4;
+    color: #12583e;
 }
 
 .receivables-page .alert {
@@ -80,112 +128,20 @@ main.receivables-page {
     margin-bottom: .85rem;
 }
 
-.receivables-page .panel-eyebrow {
-    margin-bottom: .2rem;
-    font-size: .62rem;
-}
-
-.reminders > .muted {
-    max-width: 66rem;
-    margin: 0 0 1rem;
-    color: var(--app-muted);
-    font-size: .82rem;
-    line-height: 1.55;
-}
-
-.reminder-count {
-    flex: 0 0 auto;
-    padding: .35rem .7rem;
-    border: 1px solid var(--app-border);
+.receivables-open-count {
+    display: inline-flex;
+    min-height: 1.65rem;
+    align-items: center;
+    padding: .25rem .65rem;
+    border: 1px solid #edc49f;
     border-radius: 999px;
-    background: #f5f8f6;
-    color: #53645a;
-    font-size: .72rem;
-    font-weight: 700;
-}
-
-.reminder-group {
-    padding: .75rem .85rem;
-    border: 1px solid var(--app-border);
-    border-left: 3px solid #d5e5db;
-    border-radius: .65rem;
-    background: #fbfcfb;
-}
-
-.reminder-group + .reminder-group {
-    margin-top: .65rem;
-}
-
-.reminder-group.overdue {
-    border-left-color: #bd4d4d;
-    background: #fffafa;
-}
-
-.reminder-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: .8rem;
-}
-
-.reminder-group h3 {
-    margin: 0;
-    color: #34443a;
-    font-size: .9rem;
-    font-weight: 700;
-}
-
-.reminder-group h3 span {
-    color: var(--app-muted);
-    font-size: .75rem;
-    font-weight: 500;
-}
-
-.reminder-heading > strong {
-    color: #34443a;
-    font-size: .82rem;
+    background: #f7dec8;
+    color: #794221;
+    font-size: .68rem;
+    font-weight: 750;
     white-space: nowrap;
 }
 
-.reminder-group.overdue .reminder-heading > strong,
-.reminder-group.overdue h3 {
-    color: #a83232;
-}
-
-.reminder-group ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: .4rem .8rem;
-    margin: .65rem 0 0;
-    padding: .6rem 0 0;
-    border-top: 1px solid #e8eeea;
-    list-style: none;
-}
-
-.reminder-group li {
-    min-width: 0;
-    margin: 0;
-    padding: .15rem 0;
-}
-
-.reminder-group a {
-    color: #236449;
-    font-size: .8rem;
-    font-weight: 650;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-    text-decoration: none;
-}
-
-.reminder-group.overdue a {
-    color: #9e3434;
-}
-
-.reminder-group a:hover {
-    text-decoration: underline;
-}
-
-.reminder-detail,
 .cell-note {
     display: block;
     margin-top: .2rem;
@@ -204,6 +160,23 @@ main.receivables-page {
     margin: 0 0 .45rem;
     color: var(--app-muted);
     font-size: .68rem;
+}
+
+.receivable-search {
+    width: min(100%, 32rem);
+    margin-bottom: .7rem;
+}
+
+.receivable-search label {
+    display: block;
+    margin-bottom: .35rem;
+    color: var(--app-muted);
+    font-size: .76rem;
+    font-weight: 650;
+}
+
+.receivable-search .form-control {
+    font-size: .82rem;
 }
 
 .receivables-page .table {
@@ -306,10 +279,29 @@ main.receivables-page {
     font-size: .72rem;
 }
 
+.payment-form .payment-amount-hint {
+    grid-column: 1 / -1;
+    margin-top: -.25rem;
+    color: var(--app-muted);
+    font-size: .65rem;
+}
+
 .payment-form .btn {
     min-height: 2.3rem;
     font-size: .75rem;
     font-weight: 650;
+}
+
+.payment-form .btn-payment {
+    border-color: #004532;
+    background: #004532;
+    color: #fff;
+}
+
+.payment-form .btn-payment:hover {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
 }
 
 .payments-table {
@@ -360,5 +352,11 @@ main.receivables-page {
         align-items: flex-start;
         flex-direction: column;
         gap: .25rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .app-breadcrumb {
+        display: none;
     }
 }

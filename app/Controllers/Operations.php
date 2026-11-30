@@ -99,26 +99,25 @@ class Operations extends BaseController
             [$from . ' 00:00:00', $to . ' 23:59:59'],
         )->getRowArray() ?? [];
 
-        $rows = $db->query(
-            "SELECT s.invoice_number, s.sold_at, COALESCE(p.customer_name, 'Pelanggan umum') AS customer_name,
-                    s.sale_type, s.payment_method, s.status,
-                    CASE WHEN s.status = 'VOIDED' THEN 0 ELSE GREATEST(0, s.total_amount - COALESCE(r.refund_total, 0)) END AS net_amount
-             FROM penjualan AS s
-             LEFT JOIN pelanggan AS p ON p.customer_id = s.customer_id
-             LEFT JOIN (
-                SELECT a.sale_id, SUM(d.refund_amount) AS refund_total
-                FROM penyesuaian_penjualan AS a
-                JOIN detail_penyesuaian_penjualan AS d ON d.sale_adjustment_id = a.sale_adjustment_id
-                WHERE a.status = 'APPROVED'
-                GROUP BY a.sale_id
-             ) AS r ON r.sale_id = s.sale_id
-             WHERE s.sold_at >= ? AND s.sold_at <= ?
-             ORDER BY s.sold_at DESC
-             LIMIT 500",
-            [$from . ' 00:00:00', $to . ' 23:59:59'],
-        )->getResultArray();
-
         if ($this->request->getGet('format') === 'csv') {
+            $rows = $db->query(
+                "SELECT s.invoice_number, s.sold_at, COALESCE(p.customer_name, 'Pelanggan umum') AS customer_name,
+                        s.sale_type, s.payment_method, s.status,
+                        CASE WHEN s.status = 'VOIDED' THEN 0 ELSE GREATEST(0, s.total_amount - COALESCE(r.refund_total, 0)) END AS net_amount
+                 FROM penjualan AS s
+                 LEFT JOIN pelanggan AS p ON p.customer_id = s.customer_id
+                 LEFT JOIN (
+                    SELECT a.sale_id, SUM(d.refund_amount) AS refund_total
+                    FROM penyesuaian_penjualan AS a
+                    JOIN detail_penyesuaian_penjualan AS d ON d.sale_adjustment_id = a.sale_adjustment_id
+                    WHERE a.status = 'APPROVED'
+                    GROUP BY a.sale_id
+                 ) AS r ON r.sale_id = s.sale_id
+                 WHERE s.sold_at >= ? AND s.sold_at <= ?
+                 ORDER BY s.sold_at DESC
+                 LIMIT 500",
+                [$from . ' 00:00:00', $to . ' 23:59:59'],
+            )->getResultArray();
             $output = fopen('php://temp', 'r+');
             if ($output === false) {
                 throw new RuntimeException('Gagal menyiapkan ekspor laporan.');
@@ -168,7 +167,6 @@ class Operations extends BaseController
 
         return view('operations/sales_report', [
             'summary' => $summary,
-            'rows' => $rows,
             'daily' => $daily,
             'from' => $from,
             'to' => $to,

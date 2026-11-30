@@ -1,0 +1,103 @@
+.admin-backups-page .admin-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.admin-backups-page .admin-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.admin-backups-page .backup-files-panel,
+.admin-backups-page .backup-restore-panel {
+    background: #fff;
+}
+
+.admin-backups-page .admin-panel-heading h2 {
+    color: var(--app-text);
+}
+
+.admin-backups-page .admin-panel-heading p {
+    color: var(--app-muted);
+}
+
+.admin-backups-page .backup-table {
+    min-width: 650px;
+    font-size: .76rem;
+}
+
+.admin-backups-page .backup-table thead th {
+    padding: .55rem .65rem;
+    border-bottom: 1px solid var(--app-border);
+    background: #e8eee9;
+    color: #566357;
+    font-size: .68rem;
+    white-space: nowrap;
+}
+
+.admin-backups-page .backup-table tbody td {
+    padding: .55rem .65rem;
+    border-color: var(--app-border);
+    background: #fff;
+    color: #566357;
+    vertical-align: middle;
+}
+
+.admin-backups-page .backup-file-name strong {
+    color: var(--app-text);
+    overflow-wrap: anywhere;
+}
+
+.admin-backups-page .backup-file-time,
+.admin-backups-page .backup-file-size {
+    white-space: nowrap;
+}
+
+.admin-backups-page .backup-download-button {
+    min-height: 1.8rem;
+    padding: .3rem .55rem;
+    border: 1px solid #004532;
+    border-radius: .45rem;
+    background: #004532;
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-backups-page .backup-download-button:hover,
+.admin-backups-page .backup-download-button:focus {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.admin-backups-page .backup-restore-panel .form-control {
+    border-color: var(--app-border);
+    background-color: #f0f3f0;
+    color: var(--app-text);
+}
+
+.admin-backups-page .backup-restore-panel .form-control:focus {
+    border-color: #82c6a4;
+    box-shadow: 0 0 0 3px #1682571c;
+}
+
+.admin-backups-page .backup-restore-button {
+    min-height: 2.4rem;
+    align-self: end;
+    border-color: #c62828;
+    background: #c62828;
+    font-size: .74rem;
+    font-weight: 700;
+}
+
+.admin-backups-page .backup-restore-button:hover,
+.admin-backups-page .backup-restore-button:focus {
+    border-color: #a91e1b;
+    background: #a91e1b;
+}

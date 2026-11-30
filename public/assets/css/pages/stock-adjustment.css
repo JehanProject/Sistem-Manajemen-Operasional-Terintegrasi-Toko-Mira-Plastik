@@ -1,0 +1,202 @@
+.adjustment-page {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.adjustment-heading {
+    margin-bottom: 1.15rem;
+}
+
+.adjustment-heading h1 {
+    margin: 0;
+}
+
+.adjustment-heading p:last-child {
+    margin: .35rem 0 0;
+    color: var(--app-muted);
+    font-size: .8rem;
+}
+
+.adjustment-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0 0 .35rem !important;
+    color: var(--app-primary) !important;
+    font-size: .64rem !important;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.adjustment-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.adjustment-page .alert {
+    border-radius: .7rem;
+}
+
+.adjustment-panel {
+    display: grid;
+    gap: .9rem;
+    min-width: 0;
+    padding: 1.1rem;
+    border: 1px solid var(--app-border);
+    border-radius: .9rem;
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow);
+}
+
+.adjustment-guidance {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: .75rem .85rem;
+    border: 1px solid #c6d9cd;
+    border-radius: .6rem;
+    background: #e8f0eb;
+    color: #435b4c;
+}
+
+.adjustment-guidance svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    margin-top: .08rem;
+    color: #397454;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.adjustment-guidance p {
+    margin: 0;
+    font-size: .72rem;
+    line-height: 1.5;
+}
+
+.adjustment-field label {
+    display: block;
+    margin: 0 0 .35rem;
+    color: #45554b;
+    font-size: .74rem;
+    font-weight: 650;
+}
+
+.adjustment-field .form-control {
+    min-height: 3.25rem;
+    border-color: var(--app-border);
+    border-radius: .55rem;
+    background: #f0f3f0;
+    font-size: .76rem;
+    resize: vertical;
+}
+
+.adjustment-panel .table-wrap {
+    overflow-x: auto;
+    border-radius: .55rem;
+}
+
+.adjustment-table {
+    min-width: 760px;
+    margin: 0;
+    font-size: .75rem;
+}
+
+.adjustment-table th {
+    white-space: nowrap;
+}
+
+.adjustment-table th,
+.adjustment-table td {
+    vertical-align: middle;
+}
+
+.adjustment-table .form-select,
+.adjustment-table .form-control {
+    min-height: 2.4rem;
+    border-color: var(--app-border);
+    border-radius: .5rem;
+    font-size: .74rem;
+}
+
+.adjustment-table select[name="product_id[]"] {
+    min-width: 16rem;
+}
+
+.adjustment-table select[name="location_id[]"] {
+    min-width: 10rem;
+}
+
+.adjustment-table input[name="quantity_delta[]"] {
+    min-width: 10rem;
+}
+
+.adjustment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+}
+
+.adjustment-actions .btn {
+    display: inline-flex;
+    min-height: 2.4rem;
+    align-items: center;
+    justify-content: center;
+    padding: .45rem .8rem;
+    font-size: .73rem;
+    text-decoration: none;
+}
+
+.adjustment-actions .adjustment-add-line {
+    border: 1px solid #004532;
+    background: #004532;
+    color: #fff;
+}
+
+.adjustment-actions .adjustment-add-line:hover {
+    border-color: #087451;
+    background: #087451;
+}
+
+.adjustment-actions .adjustment-submit {
+    min-width: 10rem;
+}
+
+.adjustment-actions .adjustment-back {
+    border: 1px solid var(--app-border);
+    background: var(--app-surface);
+    color: #176747;
+}
+
+.adjustment-actions .adjustment-back:hover {
+    border-color: #9ebba6;
+    background: #e3ebe4;
+    color: #12583e;
+}
+
+@media (max-width: 650px) {
+    .adjustment-panel {
+        padding: .9rem;
+    }
+
+    .adjustment-table {
+        min-width: 760px;
+    }
+
+    .adjustment-actions .btn {
+        flex: 1 1 9rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .app-breadcrumb {
+        display: none;
+    }
+}

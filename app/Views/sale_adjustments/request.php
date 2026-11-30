@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Ajukan Void/Retur - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sale-adjustments.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sale-adjustments.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/sale-adjustments.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
-<main>
-    <div class="toolbar">
+<main class="sale-adjustment-request-page">
+    <div class="toolbar adjustment-request-heading">
         <div>
+            <p class="adjustment-request-eyebrow"><span aria-hidden="true"></span>PENJUALAN</p>
             <h1>Ajukan Void/Retur</h1>
             <p class="muted">Faktur <?= esc($sale['invoice_number']) ?> · <?= esc($sale['sale_type']) ?> · <?= esc($sale['payment_method']) ?></p>
         </div>
@@ -22,12 +23,12 @@
     <?php if ($error): ?><p class="alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>
 
     <?php if (! $canRequest): ?>
-        <section class="panel card">
+        <section class="panel card adjustment-request-panel">
             <h2>Pengajuan tidak tersedia</h2>
             <p class="muted">Transaksi sudah selesai/void, tidak memiliki alokasi stok, atau masih memiliki pengajuan yang menunggu keputusan.</p>
         </section>
     <?php else: ?>
-        <section class="panel card">
+        <section class="panel card adjustment-request-panel">
             <h2>Aturan pengajuan</h2>
             <ul>
                 <li>Owner atau Kasir dapat menyetujui pengajuan, termasuk pengajuan yang dibuat sendiri.</li>
@@ -38,7 +39,7 @@
                 <?php endif ?>
             </ul>
         </section>
-        <form class="panel card adjustment-form" method="post" action="<?= site_url('kasir/struk/' . $sale['sale_id'] . '/penyesuaian') ?>">
+        <form class="panel card adjustment-form adjustment-request-panel" method="post" action="<?= site_url('kasir/struk/' . $sale['sale_id'] . '/penyesuaian') ?>">
             <?= csrf_field() ?>
             <label class="form-label" for="adjustment_type">Jenis pengajuan</label>
             <select class="form-select" id="adjustment_type" name="adjustment_type" required>
@@ -52,7 +53,7 @@
 
             <h2>Barang yang diajukan</h2>
             <p class="muted">Untuk Void, seluruh alokasi stok yang tersisa akan dipulihkan ke lokasi asal. Untuk Retur, isi jumlah pada setiap alokasi yang dikembalikan.</p>
-            <div class="table-wrap">
+            <div class="table-wrap adjustment-request-table-wrap">
                 <table class="table table-hover align-middle">
                     <thead><tr><th>Barang dan lokasi asal</th><th>Stok tersisa untuk diretur</th><th>Jumlah retur</th><th>Lokasi stok kembali</th></tr></thead>
                     <tbody>

@@ -6,11 +6,12 @@
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Kelola Akun Pengguna - Mira Plastik</title>
     <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/administration.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/administration-users.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/administration-users.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
-<main class="admin-page">
-    <section class="admin-heading"><div><p class="admin-eyebrow">PENGELOLAAN</p><h1>Kelola Akun Pengguna</h1><p>Atur akun dan hak akses pengguna sistem.</p></div><a class="btn btn-primary" href="#form-user">Buat akun</a></section>
+<main class="admin-page admin-users-page">
+    <section class="admin-heading"><div><p class="admin-eyebrow"><span aria-hidden="true"></span>PENGELOLAAN</p><h1>Kelola Akun Pengguna</h1><p>Atur akun dan hak akses pengguna sistem.</p></div><a class="btn btn-primary" href="#form-user">Buat akun</a></section>
     <?php if ($success): ?><p class="alert alert-success" role="status"><?= esc($success) ?></p><?php endif ?>
     <?php if ($error): ?><p class="alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>
     <section class="admin-panel" id="form-user">
@@ -26,8 +27,8 @@
     </section>
     <section class="admin-panel">
         <div class="admin-panel-heading"><div><h2>Daftar akun</h2><p>Akses pengguna diperiksa kembali pada setiap permintaan.</p></div></div>
-        <form class="admin-search" method="get" action="<?= site_url('pengguna') ?>"><label class="visually-hidden" for="user-search">Cari pengguna</label><input class="form-control" id="user-search" type="search" name="q" value="<?= esc($search) ?>" placeholder="Cari nama, username, atau peran"><button class="btn btn-outline-secondary" type="submit">Cari</button></form>
-        <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+        <form class="admin-search" method="get" action="<?= site_url('pengguna') ?>"><label class="visually-hidden" for="user-search">Cari pengguna</label><input class="form-control" id="user-search" type="search" name="q" value="<?= esc($search) ?>" placeholder="Cari nama, username, atau peran"><button class="btn user-search-submit" type="submit">Cari</button></form>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0 user-management-table">
             <thead><tr><th>ID</th><th>Nama</th><th>Username</th><th>Peran</th><th>Login terakhir</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>
             <?php foreach ($users as $user): ?>
@@ -40,17 +41,17 @@
                     <td><span class="admin-badge <?= $user['is_active'] ? 'is-active' : 'is-inactive' ?>"><?= $user['is_active'] ? 'Aktif' : 'Nonaktif' ?></span></td>
                     <td>
                         <div class="admin-user-actions">
-                            <a class="btn btn-sm btn-outline-primary" href="<?= site_url('pengguna/' . $user['user_id'] . '/edit') ?>">Edit</a>
+                            <a class="btn btn-sm btn-outline-primary user-edit-button" href="<?= site_url('pengguna/' . $user['user_id'] . '/edit') ?>">Edit</a>
                             <?php if ($user['is_active'] && (int) $user['user_id'] !== $currentUserId): ?>
                                 <form method="post" action="<?= site_url('pengguna/' . $user['user_id'] . '/nonaktifkan') ?>" data-confirm="Nonaktifkan akun ini?">
                                     <?= csrf_field() ?>
-                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Nonaktifkan</button>
+                                    <button class="btn btn-sm btn-outline-secondary user-deactivate-button" type="submit">Nonaktifkan</button>
                                 </form>
                             <?php endif ?>
                             <?php if ((int) $user['user_id'] !== $currentUserId): ?>
                                 <form method="post" action="<?= site_url('pengguna/' . $user['user_id'] . '/hapus') ?>" data-confirm="Hapus permanen akun ini? Penghapusan hanya bisa dilakukan jika tidak ada transaksi atau catatan yang merujuk ke akun tersebut.">
                                     <?= csrf_field() ?>
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                                    <button class="btn btn-sm btn-outline-danger user-delete-button" type="submit">Hapus</button>
                                 </form>
                             <?php endif ?>
                         </div>

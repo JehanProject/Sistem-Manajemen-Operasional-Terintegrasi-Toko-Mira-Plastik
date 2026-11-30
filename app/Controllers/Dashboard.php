@@ -3,19 +3,26 @@
 namespace App\Controllers;
 
 use App\Libraries\ReceivableReminderPolicy;
+use CodeIgniter\HTTP\RedirectResponse;
 
 class Dashboard extends BaseController
 {
-    public function index(): string
+    public function index(): RedirectResponse|string
     {
-        $db = db_connect();
         $roleCode = (string) session()->get('role_code');
+        if ($roleCode === 'KASIR') {
+            return redirect()->to('/kasir');
+        }
+
+        $db = db_connect();
         $canViewFinancials = in_array($roleCode, ['OWNER', 'KASIR'], true);
         $today = date('Y-m-d');
         $todayDate = new \DateTimeImmutable($today);
 
         $stock = $db->query(
-            "SELECT COUNT(CASE WHEN COALESCE(stock.total_quantity, 0) <= 0 THEN 1 END) AS out_of_stock,
+            "SELECT COUNT(*) AS active_products,
+                    COUNT(CASE WHEN COALESCE(stock.total_quantity, 0) <= 0 THEN 1 END) AS out_of_stock,
+                    COUNT(CASE WHEN COALESCE(stock.total_quantity, 0) > barang.min_stock THEN 1 END) AS safe_products,
                     COUNT(CASE WHEN barang.min_stock > 0
                         AND COALESCE(stock.total_quantity, 0) <= barang.min_stock THEN 1 END) AS needs_restock
              FROM barang
@@ -28,7 +35,9 @@ class Dashboard extends BaseController
         )->getRowArray();
 
         $metrics = [
+            'activeProducts' => (int) ($stock['active_products'] ?? 0),
             'outOfStock' => (int) ($stock['out_of_stock'] ?? 0),
+            'safeProducts' => (int) ($stock['safe_products'] ?? 0),
             'needsRestock' => (int) ($stock['needs_restock'] ?? 0),
         ];
         if ($canViewFinancials) {

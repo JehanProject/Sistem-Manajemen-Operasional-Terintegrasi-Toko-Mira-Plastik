@@ -1,3 +1,22 @@
+const receivableSearch = document.getElementById('receivable-search');
+const receivableRows = Array.from(document.querySelectorAll('.receivables-table tbody tr[data-customer-search]'));
+const emptySearchRow = document.getElementById('receivable-search-empty');
+
+if (receivableSearch && emptySearchRow) {
+    receivableSearch.addEventListener('input', () => {
+        const term = receivableSearch.value.trim().toLocaleLowerCase('id-ID');
+        let visibleCount = 0;
+
+        receivableRows.forEach(row => {
+            const matches = row.dataset.customerSearch.toLocaleLowerCase('id-ID').includes(term);
+            row.hidden = !matches;
+            if (matches) visibleCount++;
+        });
+
+        emptySearchRow.hidden = term === '' || visibleCount > 0 || receivableRows.length === 0;
+    });
+}
+
 document.querySelectorAll('.payment-form').forEach(form => {
     const method = form.querySelector('[name="payment_method"]');
     const account = form.querySelector('[name="cash_account_id"]');

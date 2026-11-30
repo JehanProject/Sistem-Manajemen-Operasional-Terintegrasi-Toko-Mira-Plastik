@@ -5,22 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Piutang - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/receivables-index.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/receivables-index.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/receivables-index.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
 <main class="receivables-page">
     <div class="toolbar">
         <div class="page-heading">
-            <p class="page-eyebrow">KEUANGAN TOKO</p>
+            <p class="page-eyebrow"><span aria-hidden="true"></span>KEUANGAN TOKO</p>
             <h1>Piutang pelanggan</h1>
             <p class="muted">Bon grosir, sisa tagihan, jatuh tempo, serta pembayaran cicilan/pelunasan.</p>
         </div>
         <nav class="page-actions" aria-label="Menu piutang">
-            <a class="button btn btn-secondary" href="<?= site_url('kasir') ?>">Kasir</a>
+            <a class="button btn receivables-cashier" href="<?= site_url('kasir') ?>">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16v12H4zM6 8V5h12v3M8 12h3m-3 4h8"/><circle cx="16" cy="12" r="1"/></svg>
+                Kasir
+            </a>
             <?php if ($roleCode === 'OWNER'): ?>
-                <a class="button btn btn-secondary" href="<?= site_url('piutang/pelanggan') ?>">Data pelanggan</a>
-                <a class="button btn btn-secondary" href="<?= site_url('piutang/kebijakan') ?>">Kebijakan tenor</a>
+                <a class="button btn receivables-secondary" href="<?= site_url('piutang/pelanggan') ?>">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-8h4m-2-2v4"/></svg>
+                    Data pelanggan
+                </a>
+                <a class="button btn receivables-secondary" href="<?= site_url('piutang/kebijakan') ?>">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    Kebijakan tenor
+                </a>
             <?php endif ?>
         </nav>
     </div>
@@ -29,68 +38,26 @@
     <?php if ($error): ?><p class="error alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>
     <?php if ($accounts === []): ?><p class="error alert alert-danger" role="alert">Akun kas/bank aktif belum tersedia; pembayaran piutang belum dapat dicatat.</p><?php endif ?>
 
-    <section class="panel card reminders" aria-labelledby="reminders-title">
-        <div class="panel-heading">
-            <div>
-                <p class="panel-eyebrow">PRIORITAS</p>
-                <h2 id="reminders-title">Tindak lanjut penagihan</h2>
-            </div>
-            <span class="reminder-count"><?= count($reminders['overdue']) + count($reminders['due_today']) + count($reminders['h3']) ?> pengingat</span>
-        </div>
-        <p class="muted">Prioritaskan tagihan yang terlambat, jatuh tempo hari ini, dan yang jatuh tempo H-3 (<?= esc(date('d/m/Y', strtotime($h3Date))) ?>). Hanya sisa tagihan di atas Rp 0 yang ditampilkan.</p>
-        <?php if ($reminders['overdue'] === [] && $reminders['due_today'] === [] && $reminders['h3'] === []): ?>
-            <p class="muted" role="status">Tidak ada tagihan yang perlu ditagih dalam periode ini.</p>
-        <?php else: ?>
-            <?php foreach ([
-                'overdue' => 'Sudah lewat jatuh tempo',
-                'due_today' => 'Jatuh tempo hari ini',
-                'h3' => 'Jatuh tempo H-3',
-            ] as $reminderType => $reminderLabel): ?>
-                <?php if ($reminders[$reminderType] !== []): ?>
-                    <div class="reminder-group <?= $reminderType === 'overdue' ? 'overdue' : '' ?>">
-                        <?php $reminderTotal = array_sum(array_column($reminders[$reminderType], 'outstanding_amount')); ?>
-                        <div class="reminder-heading">
-                            <h3><?= esc($reminderLabel) ?> <span>(<?= count($reminders[$reminderType]) ?> tagihan)</span></h3>
-                            <strong>Rp <?= esc(number_format((float) $reminderTotal, 2, ',', '.')) ?></strong>
-                        </div>
-                        <ul>
-                            <?php foreach ($reminders[$reminderType] as $reminder): ?>
-                                <?php
-                                $dueDate = new DateTimeImmutable($reminder['due_date']);
-                                $daysUntilDue = (int) $todayDate->diff($dueDate)->format('%r%a');
-                                $dueLabel = $daysUntilDue < 0
-                                    ? 'Terlambat ' . abs($daysUntilDue) . ' hari'
-                                    : ($daysUntilDue === 0 ? 'Jatuh tempo hari ini' : 'Jatuh tempo ' . $dueDate->format('d/m/Y'));
-                                ?>
-                                <li>
-                                    <a href="#receivable-<?= esc($reminder['receivable_id']) ?>">
-                                        <?= esc($reminder['customer_name']) ?> · <?= esc($reminder['invoice_number'] ?? 'Saldo piutang awal') ?>
-                                    </a>
-                                    <span class="reminder-detail"><?= esc($dueLabel) ?> · Sisa Rp <?= esc(number_format((float) $reminder['outstanding_amount'], 2, ',', '.')) ?></span>
-                                </li>
-                            <?php endforeach ?>
-                        </ul>
-                    </div>
-                <?php endif ?>
-            <?php endforeach ?>
-        <?php endif ?>
-    </section>
-
     <section class="panel card receivables-panel">
         <div class="panel-heading">
             <div>
                 <p class="panel-eyebrow">DAFTAR TAGIHAN</p>
                 <h2>Tagihan yang masih terbuka</h2>
             </div>
+            <span class="receivables-open-count"><?= esc(number_format(count($receivables), 0, ',', '.')) ?> Tagihan Terbuka</span>
+        </div>
+        <div class="receivable-search">
+            <label for="receivable-search">Cari nama pelanggan grosir atau nama toko</label>
+            <input class="form-control" id="receivable-search" type="search" autocomplete="off" aria-controls="receivables-table" placeholder="Ketik nama pelanggan atau toko...">
         </div>
         <p class="table-hint">Geser tabel ke samping untuk melihat semua kolom dan mencatat pembayaran.</p>
         <div class="table-wrap">
-            <table class="table table-hover align-middle receivables-table">
+            <table class="table table-hover align-middle receivables-table" id="receivables-table">
                 <thead><tr><th>Pelanggan</th><th>Faktur</th><th>Total bon</th><th>Sudah dibayar</th><th>Sisa tagihan</th><th>Jatuh tempo</th><th>Status</th><th>Catat pembayaran</th></tr></thead>
-                <tbody>
+                <tbody id="receivables-table-body">
                 <?php foreach ($receivables as $receivable): ?>
                     <?php $isOverdue = $receivable['due_date'] !== null && $receivable['due_date'] < date('Y-m-d'); ?>
-                    <tr id="receivable-<?= esc($receivable['receivable_id']) ?>">
+                    <tr id="receivable-<?= esc($receivable['receivable_id']) ?>" data-customer-search="<?= esc($receivable['customer_name'] . ' ' . ($receivable['business_name'] ?? '')) ?>">
                         <td>
                             <strong class="customer-name"><?= esc($receivable['customer_code']) ?> · <?= esc($receivable['customer_name']) ?></strong>
                             <?php if ($receivable['business_name']): ?><span class="cell-note"><?= esc($receivable['business_name']) ?></span><?php endif ?>
@@ -105,7 +72,8 @@
                             <?php if ($accounts !== []): ?>
                                 <form class="payment-form" method="post" action="<?= site_url('piutang/' . $receivable['receivable_id'] . '/pembayaran') ?>">
                                     <?= csrf_field() ?>
-                                    <input class="form-control" name="amount" type="number" min="0.01" max="<?= esc($receivable['outstanding_amount']) ?>" step="0.01" placeholder="Jumlah Rp" required aria-label="Jumlah pembayaran">
+                                    <input class="form-control" name="amount" type="text" inputmode="decimal" maxlength="18" placeholder="Contoh: 445.000" required aria-label="Jumlah pembayaran dalam rupiah">
+                                    <small class="payment-amount-hint">Gunakan titik untuk pemisah ribuan.</small>
                                     <select class="form-select" name="payment_method" required aria-label="Metode pembayaran">
                                         <option value="TUNAI">Tunai</option>
                                         <option value="TRANSFER">Transfer</option>
@@ -117,12 +85,13 @@
                                             </option>
                                         <?php endforeach ?>
                                     </select>
-                                    <button class="btn btn-primary" type="submit">Catat pembayaran</button>
+                                    <button class="btn btn-payment" type="submit">Catat pembayaran</button>
                                 </form>
                             <?php else: ?><span class="muted">Akun belum tersedia</span><?php endif ?>
                         </td>
                     </tr>
                 <?php endforeach ?>
+                <tr id="receivable-search-empty" hidden><td colspan="8" class="muted">Tidak ada tagihan untuk nama pelanggan atau toko tersebut.</td></tr>
                 <?php if ($receivables === []): ?><tr><td colspan="8" class="muted">Belum ada bon atau saldo piutang yang terbuka.</td></tr><?php endif ?>
                 </tbody>
             </table>

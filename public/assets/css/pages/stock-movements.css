@@ -1,0 +1,131 @@
+.stock-movements-page .ops-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .64rem;
+}
+
+.stock-movements-page .ops-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.movement-transfer-link {
+    display: inline-flex;
+    min-height: 2.4rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .45rem .8rem;
+    border-radius: .55rem;
+    font-size: .73rem;
+    text-decoration: none;
+}
+
+.movement-transfer-link svg {
+    width: .95rem;
+    height: .95rem;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.movement-panel {
+    padding: 1rem;
+}
+
+.movement-panel .ops-filter {
+    gap: .6rem;
+    margin-bottom: .85rem;
+}
+
+.movement-panel .ops-filter label {
+    min-width: 10rem;
+    gap: .3rem;
+    font-size: .7rem;
+}
+
+.movement-panel .ops-filter .form-control {
+    min-height: 2.3rem;
+    border-color: var(--app-border);
+    border-radius: .5rem;
+    background: #f0f3f0;
+    font-size: .74rem;
+}
+
+.movement-panel .ops-filter .movement-filter-submit {
+    min-height: 2.3rem;
+    padding: .4rem .8rem;
+    border: 1px solid #004532;
+    border-radius: .55rem;
+    background: #004532;
+    color: #fff;
+    font-size: .72rem;
+}
+
+.movement-panel .ops-filter .movement-filter-submit:hover {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.movement-table-wrap {
+    overflow-x: auto;
+    border-radius: .55rem;
+}
+
+.movement-table {
+    min-width: 1040px;
+    margin: 0;
+    font-size: .75rem;
+}
+
+.movement-table th {
+    white-space: nowrap;
+}
+
+.movement-table td {
+    vertical-align: middle;
+}
+
+.movement-table td:nth-child(1),
+.movement-table td:nth-child(4),
+.movement-table td:nth-child(5),
+.movement-table td:nth-child(6) {
+    white-space: nowrap;
+}
+
+.movement-table td:last-child {
+    min-width: 8rem;
+}
+
+.stock-movements-page .ops-footnote {
+    margin-bottom: 0;
+}
+
+@media (max-width: 650px) {
+    .movement-panel {
+        padding: .85rem;
+    }
+
+    .movement-panel .ops-filter label,
+    .movement-panel .ops-filter .btn {
+        width: 100%;
+    }
+
+    .movement-panel .ops-filter label {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .app-breadcrumb {
+        display: none;
+    }
+}

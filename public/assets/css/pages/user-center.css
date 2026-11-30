@@ -28,6 +28,17 @@
     font-size: .82rem;
 }
 
+.notification-preferences {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem;
+}
+
+.notification-preferences form {
+    margin: 0;
+}
+
 .user-center-eyebrow {
     margin: 0 0 .3rem;
     color: var(--app-primary);
@@ -169,6 +180,341 @@
     font-size: .82rem;
 }
 
+.user-profile-page .user-center-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.user-profile-page .user-center-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    border-radius: 50%;
+    background: var(--app-accent);
+    box-shadow: 0 0 0 3px #dfb84324;
+}
+
+.user-profile-panel {
+    padding: 1.15rem 1.25rem;
+    background: #fff;
+}
+
+.user-profile-panel .user-center-panel-heading {
+    margin-bottom: .95rem;
+}
+
+.user-profile-form {
+    padding-top: 1rem;
+}
+
+.user-profile-form label {
+    color: #35443a;
+    font-size: .68rem;
+    font-weight: 700;
+}
+
+.user-profile-form .form-control {
+    min-height: 2rem;
+    border: 1px solid #dce4dd;
+    border-radius: .55rem;
+    background: #f0f3f0;
+    color: #27352c;
+    font-size: .72rem;
+}
+
+.user-profile-actions .btn {
+    min-height: 2rem;
+    padding: .4rem .8rem;
+    border: 1px solid #dfb843;
+    border-radius: .55rem;
+    background: #dfb843;
+    color: #3c320e;
+    font-size: .68rem;
+    font-weight: 750;
+}
+
+.user-profile-actions .btn:hover {
+    border-color: #d3aa32;
+    background: #d3aa32;
+    color: #30270b;
+}
+
+.user-profile-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .15rem 0 1.15rem;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+.user-profile-photo-avatar {
+    position: relative;
+    display: grid;
+    width: 4.1rem;
+    height: 4.1rem;
+    flex: 0 0 4.1rem;
+    place-items: center;
+    overflow: visible;
+    border: 2px solid #dfb843;
+    border-radius: 50%;
+    background: #064b38;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.user-profile-photo-avatar > img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+.user-profile-photo-badge {
+    position: absolute;
+    right: -.15rem;
+    bottom: -.05rem;
+    display: grid;
+    width: 1.2rem;
+    height: 1.2rem;
+    place-items: center;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--app-accent);
+    color: #26352b;
+}
+
+.user-profile-photo-badge svg {
+    width: .65rem;
+    height: .65rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.user-profile-photo-copy {
+    min-width: 0;
+}
+
+.user-profile-photo-copy > strong {
+    color: #26352b;
+    font-size: .76rem;
+}
+
+.user-profile-photo-copy > p {
+    margin: .2rem 0 .55rem;
+    color: var(--app-muted);
+    font-size: .67rem;
+    line-height: 1.45;
+}
+
+.user-profile-photo-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+
+.user-profile-photo-actions form {
+    margin: 0;
+}
+
+.user-profile-photo-picker {
+    position: relative;
+    display: inline-flex;
+    min-height: 1.9rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: .35rem .65rem;
+    border: 1px solid #cbd8ce;
+    border-radius: .45rem;
+    background: #fff;
+    color: #124b37;
+    font-size: .67rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.user-profile-photo-picker:hover {
+    border-color: #124b37;
+    background: #f1f6f2;
+}
+
+.user-profile-photo-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.user-profile-photo-picker:focus-within {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+}
+
+.user-profile-photo-remove {
+    min-height: 1.9rem;
+    padding: .35rem .2rem;
+    border: 0;
+    background: transparent;
+    color: #b13d3d;
+    font-size: .67rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.user-profile-photo-remove:hover {
+    color: #8f2929;
+    text-decoration: underline;
+}
+
+.notifications-page {
+    gap: 1.15rem;
+}
+
+.notifications-page .user-center-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.notifications-page .user-center-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    border-radius: 50%;
+    background: var(--app-accent);
+    box-shadow: 0 0 0 3px #dfb84324;
+}
+
+.notifications-page .notification-preferences {
+    justify-content: flex-end;
+}
+
+.notifications-page .notification-sound-toggle,
+.notifications-page .notification-mark-all-button {
+    min-height: 2.2rem;
+    padding: .45rem .8rem;
+    border: 1px solid #124b37;
+    border-radius: .55rem;
+    background: #124b37;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.notifications-page .notification-sound-toggle:hover,
+.notifications-page .notification-mark-all-button:hover {
+    border-color: #0b3d2c;
+    background: #0b3d2c;
+    color: #fff;
+}
+
+.notifications-page .notification-panel {
+    padding: 1.05rem 1.15rem;
+    background: #fff;
+}
+
+.notifications-page .user-center-panel-heading {
+    margin-bottom: 0;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+.notifications-page .notification-unread-count {
+    padding: .32rem .65rem;
+    background: #edf4ee;
+    color: #124b37;
+    font-size: .68rem;
+}
+
+.notifications-page .notification-item {
+    grid-template-columns: .65rem minmax(0, 1fr);
+    gap: .85rem;
+    padding: 1rem .1rem;
+    border-top: 1px solid #e9eee9;
+}
+
+.notifications-page .notification-item.is-unread .notification-status {
+    background: #124b37;
+    box-shadow: 0 0 0 3px #124b3712;
+}
+
+.notifications-page .notification-item.is-read .notification-status {
+    background: #cbd4ce;
+    box-shadow: none;
+}
+
+.notifications-page .notification-title-row h3 {
+    color: #26352b;
+    font-size: .83rem;
+}
+
+.notifications-page .notification-item.is-read .notification-title-row h3 {
+    color: #637067;
+    font-weight: 600;
+}
+
+.notifications-page .notification-title-row time {
+    font-size: .67rem;
+}
+
+.notifications-page .notification-copy > p {
+    margin: .35rem 0 .65rem;
+    color: #68766f;
+    font-size: .76rem;
+    line-height: 1.5;
+}
+
+.notifications-page .notification-actions {
+    gap: .45rem;
+}
+
+.notifications-page .notification-detail-button,
+.notifications-page .notification-read-button {
+    min-height: 1.85rem;
+    padding: .32rem .65rem;
+    border-radius: .45rem;
+    font-size: .67rem;
+    font-weight: 700;
+}
+
+.notifications-page .notification-detail-button {
+    border-color: #cbd8ce;
+    background: #fff;
+    color: #124b37;
+}
+
+.notifications-page .notification-detail-button:hover {
+    border-color: #124b37;
+    background: #f1f6f2;
+    color: #124b37;
+}
+
+.notifications-page .notification-read-button {
+    border: 1px solid #124b37;
+    background: #124b37;
+    color: #fff;
+}
+
+.notifications-page .notification-read-button:hover {
+    border-color: #0b3d2c;
+    background: #0b3d2c;
+    color: #fff;
+}
+
+.notifications-page .notification-sound-toggle:focus-visible,
+.notifications-page .notification-mark-all-button:focus-visible,
+.notifications-page .notification-detail-button:focus-visible,
+.notifications-page .notification-read-button:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+}
+
 @media (max-width: 650px) {
     .user-center-heading,
     .notification-title-row {
@@ -184,4 +530,8 @@
     .user-profile-actions {
         grid-column: auto;
     }
+
+        .user-profile-photo-row {
+            align-items: flex-start;
+        }
 }

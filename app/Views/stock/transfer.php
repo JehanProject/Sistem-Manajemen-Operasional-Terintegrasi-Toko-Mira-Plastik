@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Mutasi Stok - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/stock-transfer.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/stock-transfer.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/stock-transfer.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
@@ -18,9 +18,9 @@ $oldTransferDate = old('transfer_date', $transferDate);
 $oldNotes = old('notes', '');
 $lineCount = max(5, count($oldProductIds));
 ?>
-<main>
+<main class="transfer-page">
     <section class="transfer-heading">
-        <div><p class="transfer-eyebrow">PERSEDIAAN</p><h1>Mutasi Stok Gudang ke Toko</h1><p class="muted">Pindahkan persediaan untuk kebutuhan penjualan di toko.</p></div>
+        <div><p class="transfer-eyebrow"><span aria-hidden="true"></span>PERSEDIAAN</p><h1>Mutasi Stok Gudang ke Toko</h1><p class="muted">Pindahkan persediaan untuk kebutuhan penjualan di toko.</p></div>
     </section>
     <?php if ($success): ?><p class="alert alert-success" role="status"><?= esc($success) ?></p><?php endif ?>
     <?php if ($error): ?><p class="alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>
@@ -34,7 +34,7 @@ $lineCount = max(5, count($oldProductIds));
                 <label class="transfer-notes">Catatan (opsional)<input class="form-control" name="notes" maxlength="1000" value="<?= esc(is_string($oldNotes) ? $oldNotes : '') ?>" placeholder="Contoh: pemindahan stok untuk penjualan"></label>
             </div>
             <div class="table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle transfer-table">
                     <thead><tr><th>Barang</th><th>Stok gudang tersedia</th><th>Jumlah mutasi</th></tr></thead>
                     <tbody id="transfer-lines">
                     <?php for ($index = 0; $index < $lineCount; $index++): ?>
@@ -47,7 +47,7 @@ $lineCount = max(5, count($oldProductIds));
                     </tbody>
                 </table>
             </div>
-            <div class="transfer-actions"><button class="btn btn-outline-secondary" type="button" id="add-line">Tambah barang</button><button class="btn btn-primary" type="submit" <?= $products === [] ? 'disabled' : '' ?>>Simpan mutasi</button></div>
+            <div class="transfer-actions"><button class="btn transfer-add-line" type="button" id="add-line">Tambah barang</button><button class="btn btn-primary transfer-submit" type="submit" <?= $products === [] ? 'disabled' : '' ?>>Simpan mutasi</button></div>
             <?php if ($products === []): ?><p class="muted">Belum ada barang aktif yang bisa dimutasi.</p><?php endif ?>
         </form>
     </section>

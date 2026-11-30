@@ -10,11 +10,12 @@ class Auth extends BaseController
     public function login(): RedirectResponse|string
     {
         if (session()->has('user_id')) {
-            return redirect()->to('/dashboard');
+            return redirect()->to(session()->get('role_code') === 'KASIR' ? '/kasir' : '/dashboard');
         }
 
         return view('auth/login', [
             'error' => session()->getFlashdata('error'),
+            'username' => session()->getFlashdata('old_username') ?? '',
         ]);
     }
 
@@ -24,7 +25,9 @@ class Auth extends BaseController
         $password = (string) $this->request->getPost('password');
 
         if ($username === '' || $password === '') {
-            return redirect()->to('/login')->with('error', 'Username dan kata sandi wajib diisi.');
+            return redirect()->to('/login')
+                ->with('error', 'Username dan kata sandi wajib diisi.')
+                ->with('old_username', $username);
         }
 
         $db = db_connect();
@@ -37,14 +40,18 @@ class Auth extends BaseController
             ->getRowArray();
 
         if ($user === null) {
-            return redirect()->to('/login')->with('error', 'Username atau kata sandi salah.');
+            return redirect()->to('/login')
+                ->with('error', 'Username atau kata sandi salah.')
+                ->with('old_username', $username);
         }
 
         $now = time();
         $lockedUntil = $user['locked_until'] === null ? false : strtotime($user['locked_until']);
 
         if ($lockedUntil !== false && $lockedUntil > $now) {
-            return redirect()->to('/login')->with('error', 'Akun terkunci sementara. Silakan coba lagi nanti.');
+            return redirect()->to('/login')
+                ->with('error', 'Akun terkunci sementara. Silakan coba lagi nanti.')
+                ->with('old_username', $username);
         }
 
         if (! password_verify($password, $user['password_hash'])) {
@@ -66,7 +73,9 @@ class Auth extends BaseController
                 ? 'Username atau kata sandi salah.'
                 : 'Terlalu banyak percobaan gagal. Akun terkunci selama 15 menit.';
 
-            return redirect()->to('/login')->with('error', $message);
+            return redirect()->to('/login')
+                ->with('error', $message)
+                ->with('old_username', $username);
         }
 
         $update = [
@@ -104,7 +113,7 @@ class Auth extends BaseController
             'role_name' => $user['role_name'],
         ]);
 
-        return redirect()->to('/dashboard');
+        return redirect()->to($user['role_code'] === 'KASIR' ? '/kasir' : '/dashboard');
     }
 
     public function logout(): RedirectResponse

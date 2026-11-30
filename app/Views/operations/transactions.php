@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Riwayat Transaksi - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/operations.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/operations.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/operations.css')) ?>">
 </head>
 <body>
 <?= $this->include('layout/sidebar') ?>
 <main class="ops-page">
     <section class="ops-heading">
         <div>
-            <p class="ops-eyebrow">PENJUALAN</p>
+            <p class="ops-eyebrow"><span aria-hidden="true"></span>PENJUALAN</p>
             <h1>Riwayat Transaksi</h1>
             <p class="ops-subtitle">Transaksi tersimpan setelah pembayaran berhasil.</p>
         </div>

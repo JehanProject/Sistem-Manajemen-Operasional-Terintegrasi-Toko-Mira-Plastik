@@ -1,62 +1,281 @@
-main {
+.sale-approvals-page {
     width: min(100% - 2rem, 1480px);
-    margin: 2rem auto;
+    margin: 0 auto;
 }
 
-.toolbar {
+.approval-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.4rem;
 }
 
-.toolbar h1,
-.panel h2 {
-    margin: 0 0 .35rem;
+.approval-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0 0 .45rem;
+    color: var(--app-primary);
+    font-size: .67rem;
+    font-weight: 750;
+    letter-spacing: .09em;
 }
 
-.muted {
-    color: #64756c;
+.approval-eyebrow span:first-child {
+    width: .42rem;
+    height: .42rem;
+    border-radius: 50%;
+    background: var(--app-accent);
 }
 
-.panel {
-    margin-bottom: 1.25rem;
-    padding: 1.25rem;
+.approval-eyebrow span:last-child {
+    color: #a0aa9f;
 }
 
-.adjustment-items {
-    margin: .5rem 0 0;
-    padding-left: 1.1rem;
-    color: #64756c;
+.approval-toolbar h1 {
+    margin: 0;
 }
 
-.adjustment-form > label,
-.refund-form > label,
-.decision-form > label {
-    display: block;
-    margin-top: .8rem;
+.approval-toolbar .muted {
+    margin: .4rem 0 0;
+    font-size: .82rem;
 }
 
-.adjustment-form > h2 {
-    margin-top: 1.5rem;
+.approval-cashier {
+    min-width: 5.2rem;
+    border: 1px solid #004532;
+    background: #004532;
+    color: #fff;
+    text-align: center;
+}
+
+.approval-cashier:hover {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.approval-panel {
+    padding: 1.2rem 1.3rem;
+}
+
+.approval-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .85rem;
+}
+
+.approval-panel-heading h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.approval-pending-count {
+    display: inline-flex;
+    min-height: 1.65rem;
+    align-items: center;
+    padding: .25rem .65rem;
+    border: 1px solid #edc49f;
+    border-radius: 999px;
+    background: #f7dec8;
+    color: #794221;
+    font-size: .68rem;
+    font-weight: 750;
+    white-space: nowrap;
 }
 
 .table-wrap {
     overflow-x: auto;
+    border: 1px solid #d6dfd8;
+    border-radius: .65rem;
+}
+
+.approval-table {
+    min-width: 900px;
+    margin: 0;
+    --bs-table-bg: #eaf0eb;
+    --bs-table-hover-bg: #e3ebe4;
+    font-size: .76rem;
+}
+
+.approval-table th {
+    padding: .65rem .6rem;
+    font-size: .63rem;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.approval-table td {
+    padding: .7rem .6rem;
+    border-color: #d6dfd8;
+    line-height: 1.45;
+    vertical-align: top;
+}
+
+.approval-table td:nth-child(4),
+.approval-table td:nth-child(5) {
+    white-space: nowrap;
+}
+
+.approval-invoice {
+    color: var(--app-primary-hover);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.approval-invoice:hover {
+    color: var(--app-primary);
+    text-decoration: underline;
+}
+
+.approval-cell-detail {
+    display: block;
+    margin-top: .2rem;
+    color: var(--app-muted);
+    font-size: .67rem;
+}
+
+.approval-type,
+.approval-status {
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .48rem;
+    border-radius: 999px;
+    font-size: .64rem;
+    font-weight: 750;
+    line-height: 1.25;
+}
+
+.approval-type {
+    margin-bottom: .35rem;
+}
+
+.approval-type.is-return,
+.approval-status.is-approved {
+    background: #dcebe0;
+    color: #176747;
+}
+
+.approval-type.is-void {
+    background: #e7e4f2;
+    color: #5e4d91;
+}
+
+.approval-status.is-pending {
+    background: #f7dec8;
+    color: #794221;
+}
+
+.approval-status.is-rejected {
+    background: #f8dfdc;
+    color: #a83232;
+}
+
+.approval-reason {
+    display: block;
+    color: #34453a;
+    font-weight: 650;
+}
+
+.adjustment-items {
+    margin: .35rem 0 0;
+    padding-left: 1rem;
+    color: #66766b;
+    font-size: .68rem;
+    line-height: 1.45;
+}
+
+.adjustment-items li + li {
+    margin-top: .2rem;
+}
+
+.approval-amount {
+    color: #1d2923;
+    font-weight: 750;
 }
 
 .decision-form,
 .refund-form {
     display: grid;
-    gap: .5rem;
-    min-width: 220px;
+    min-width: 175px;
+    gap: .38rem;
+}
+
+.decision-form .form-label,
+.refund-form .form-label {
+    margin: .15rem 0 0;
+    color: #68776d;
+    font-size: .65rem;
+    font-weight: 650;
+}
+
+.decision-form .form-control,
+.refund-form .form-control,
+.refund-form .form-select {
+    min-height: 2rem;
+    padding: .4rem .55rem;
+    border-color: #d0dad2;
+    border-radius: .45rem;
+    font-size: .7rem;
+}
+
+.decision-form .btn,
+.refund-form .btn {
+    min-height: 1.95rem;
+    padding: .35rem .6rem;
+    border-radius: .45rem;
+    font-size: .7rem;
+}
+
+.decision-form .btn-approve {
+    border-color: #004532;
+    background: #004532;
+    color: #fff;
+}
+
+.decision-form .btn-approve:hover {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.decision-form .btn-reject {
+    border: 1px solid #f1b6ae;
+    background: #fff0ed;
+    color: #a83232;
+}
+
+.decision-form .btn-reject:hover {
+    border-color: #e6a19a;
+    background: #f8dfdc;
+    color: #8f2828;
+}
+
+.refund-form .btn-refund {
+    border-color: var(--app-primary);
+    background: var(--app-primary);
+    color: #fff;
+}
+
+.refund-form .btn-refund:hover {
+    border-color: var(--app-primary-hover);
+    background: var(--app-primary-hover);
+    color: #fff;
 }
 
 .refund-pending,
 .refund-recorded {
     display: block;
     margin-bottom: .5rem;
+    font-size: .72rem;
+    line-height: 1.4;
+}
+
+.refund-pending {
     color: #815b00;
 }
 
@@ -64,18 +283,146 @@ main {
     color: #168257;
 }
 
+.approval-panel .muted {
+    color: #6f7d73;
+    font-size: .69rem;
+    line-height: 1.45;
+}
+
+.sale-adjustment-request-page {
+    display: grid;
+    gap: 1rem;
+}
+
+.adjustment-request-heading {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.adjustment-request-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0 0 .35rem;
+    color: var(--app-primary);
+    font-size: .68rem;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.adjustment-request-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 .42rem;
+    border-radius: 50%;
+    background: var(--app-accent);
+    box-shadow: 0 0 0 3px #dfb84324;
+}
+
+.adjustment-request-heading h1 {
+    margin: 0;
+    color: var(--app-text);
+}
+
+.adjustment-request-heading .muted {
+    margin: .35rem 0 0;
+    color: var(--app-muted);
+    font-size: .82rem;
+}
+
+.adjustment-request-panel {
+    min-width: 0;
+    padding: 1.15rem;
+    background: #fff;
+}
+
+.adjustment-request-panel h2 {
+    margin: 0 0 .55rem;
+    color: var(--app-text);
+    font-size: 1rem;
+}
+
+.adjustment-request-panel > p,
+.adjustment-request-panel > ul {
+    color: #5f6e64;
+    font-size: .8rem;
+    line-height: 1.55;
+}
+
+.adjustment-request-panel > ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.adjustment-form {
+    display: grid;
+    gap: .65rem;
+}
+
+.adjustment-form .form-label {
+    margin: .2rem 0 -.35rem;
+    color: #35443a;
+    font-size: .76rem;
+    font-weight: 650;
+}
+
+.adjustment-form > p {
+    margin: -.35rem 0 .25rem;
+}
+
+.adjustment-request-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #d6dfd8;
+    border-radius: .65rem;
+}
+
+.adjustment-request-table-wrap table {
+    min-width: 760px;
+    margin: 0;
+}
+
+.adjustment-request-table-wrap th {
+    white-space: nowrap;
+}
+
+.adjustment-form > .btn {
+    justify-self: start;
+}
+
 @media (max-width: 700px) {
-    .toolbar {
+    .sale-approvals-page {
+        width: min(100% - 1rem, 1480px);
+    }
+
+    .approval-toolbar {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    main {
-        width: min(100% - 1rem, 1480px);
-        margin: 1rem auto;
+    .approval-panel {
+        padding: .85rem;
     }
 
-    .panel {
+    .approval-panel-heading {
+        align-items: flex-start;
+    }
+
+    .adjustment-request-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .adjustment-request-panel {
         padding: .85rem;
+    }
+
+    .adjustment-form > .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .app-breadcrumb {
+        display: none;
     }
 }

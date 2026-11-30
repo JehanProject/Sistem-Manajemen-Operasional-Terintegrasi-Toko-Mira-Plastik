@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\NotificationService;
-use App\Libraries\ReceivableReminderPolicy;
+use App\Libraries\LocalizedMoney;
 use CodeIgniter\HTTP\RedirectResponse;
 use DomainException;
 use RuntimeException;
@@ -40,30 +40,8 @@ class Receivables extends BaseController
              WHERE piutang.status IN ('OPEN', 'PARTIALLY_PAID')
              ORDER BY (piutang.due_date IS NULL), piutang.due_date, piutang.receivable_id",
         )->getResultArray();
-        $today = date('Y-m-d');
-        $todayDate = new \DateTimeImmutable($today);
-        $h3Date = $todayDate->modify('+' . ReceivableReminderPolicy::DAYS_BEFORE_DUE . ' days')->format('Y-m-d');
-        $reminders = [
-            'overdue' => [],
-            'due_today' => [],
-            'h3' => [],
-        ];
-        foreach ($receivables as $receivable) {
-            $category = ReceivableReminderPolicy::category(
-                $receivable['due_date'],
-                (float) $receivable['outstanding_amount'],
-                $todayDate,
-            );
-            if ($category !== null) {
-                $reminders[$category][] = $receivable;
-            }
-        }
-
         return view('receivables/index', [
             'receivables' => $receivables,
-            'reminders' => $reminders,
-            'h3Date' => $h3Date,
-            'todayDate' => $todayDate,
             'accounts' => $db->table('akun_kas')
                 ->where('is_active', true)
                 ->orderBy('account_type')
@@ -97,7 +75,7 @@ class Receivables extends BaseController
             return redirect()->to('/piutang')->with('error', 'Data piutang tidak ditemukan.');
         }
 
-        $amount = $this->postString('amount');
+        $amount = LocalizedMoney::normalize($this->postString('amount')) ?? '';
         $paymentMethod = $this->postString('payment_method');
         $accountId = $this->postString('cash_account_id');
         if (! $this->isMoney($amount, true)
@@ -238,7 +216,6 @@ class Receivables extends BaseController
     {
         $returnToCashier = $this->postString('return_to') === 'kasir';
         $data = [
-            'customer_code' => strtoupper(trim($this->postString('customer_code'))),
             'customer_name' => trim($this->postString('customer_name')),
             'business_name' => trim($this->postString('business_name')),
             'phone' => trim($this->postString('phone')),
@@ -246,8 +223,7 @@ class Receivables extends BaseController
             'credit_limit' => trim($this->postString('credit_limit')),
             'is_active' => true,
         ];
-        if ($data['customer_code'] === '' || mb_strlen($data['customer_code']) > 80
-            || $data['customer_name'] === '' || mb_strlen($data['customer_name']) > 150
+        if ($data['customer_name'] === '' || mb_strlen($data['customer_name']) > 150
             || mb_strlen($data['business_name']) > 150 || mb_strlen($data['phone']) > 40
             || ! $this->isMoney($data['credit_limit'], false)) {
             $redirect = $returnToCashier
@@ -255,20 +231,12 @@ class Receivables extends BaseController
                 : redirect()->back();
 
             return $redirect->withInput()->with('customer_form_errors', [
-                'customer' => 'Kode dan nama pelanggan wajib diisi; periksa panjang kontak serta plafon bon yang tidak boleh negatif.',
+                'customer' => 'Nama pelanggan wajib diisi; periksa panjang kontak serta plafon bon yang tidak boleh negatif.',
             ]);
         }
 
         $db = db_connect();
-        if ($db->table('pelanggan')->where('customer_code', $data['customer_code'])->countAllResults() > 0) {
-            $redirect = $returnToCashier
-                ? redirect()->to('/kasir?sale_type=GROSIR&customer_form=1')
-                : redirect()->back();
-
-            return $redirect->withInput()->with('customer_form_errors', [
-                'customer_code' => 'Kode pelanggan sudah digunakan.',
-            ]);
-        }
+        $data['customer_code'] = 'PLG-' . strtoupper(bin2hex(random_bytes(16)));
 
         $db->transBegin();
         try {
@@ -315,10 +283,11 @@ class Receivables extends BaseController
             }
 
             return redirect()->to($cashierUrl)
-                ->with('success', 'Pelanggan berhasil ditambahkan dan dipilih untuk transaksi.');
+                ->with('success', 'Pelanggan berhasil ditambahkan dengan kode ' . $data['customer_code'] . ' dan dipilih untuk transaksi.');
         }
 
-        return redirect()->to('/piutang/pelanggan')->with('success', 'Pelanggan berhasil ditambahkan.');
+        return redirect()->to('/piutang/pelanggan')
+            ->with('success', 'Pelanggan berhasil ditambahkan dengan kode ' . $data['customer_code'] . '.');
     }
 
     public function updateCustomerLimit(string $id): RedirectResponse

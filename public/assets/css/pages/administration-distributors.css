@@ -1,0 +1,106 @@
+.admin-distributors-page .admin-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.admin-distributors-page .admin-eyebrow span {
+    width: .42rem;
+    height: .42rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--app-accent);
+}
+
+.admin-distributors-page .admin-panel {
+    background: #fff;
+}
+
+.admin-distributors-page .admin-panel-heading h2 {
+    color: var(--app-text);
+}
+
+.admin-distributors-page .admin-panel-heading p {
+    color: var(--app-muted);
+}
+
+.admin-distributors-page .admin-form-grid .form-control,
+.admin-distributors-page .admin-search .form-control {
+    border-color: var(--app-border);
+    background-color: #f0f3f0;
+    color: var(--app-text);
+}
+
+.admin-distributors-page .admin-form-grid .form-control:focus,
+.admin-distributors-page .admin-search .form-control:focus {
+    border-color: #82c6a4;
+    box-shadow: 0 0 0 3px #1682571c;
+}
+
+.admin-distributors-page .admin-form-grid .form-control::placeholder,
+.admin-distributors-page .admin-search .form-control::placeholder {
+    color: var(--app-muted);
+    opacity: 1;
+}
+
+.admin-distributors-page .distributor-search-submit {
+    min-height: 2.4rem;
+    border: 1px solid #004532;
+    background: #004532;
+    color: #fff;
+    font-weight: 700;
+}
+
+.admin-distributors-page .distributor-search-submit:hover,
+.admin-distributors-page .distributor-search-submit:focus {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}
+
+.admin-distributors-page .distributor-table {
+    min-width: 760px;
+    font-size: .78rem;
+}
+
+.admin-distributors-page .distributor-table thead th {
+    border-bottom: 1px solid var(--app-border);
+    background: #e8eee9;
+    color: #566357;
+    font-size: .7rem;
+    white-space: nowrap;
+}
+
+.admin-distributors-page .distributor-table tbody td {
+    border-color: var(--app-border);
+    background: #fff;
+    color: #566357;
+    vertical-align: middle;
+}
+
+.admin-distributors-page .distributor-table tbody tr:hover td {
+    background: #f0f5f1;
+}
+
+.admin-distributors-page .distributor-table strong {
+    color: var(--app-text);
+}
+
+.admin-distributors-page .distributor-deactivate-button {
+    min-height: 1.8rem;
+    padding: .3rem .55rem;
+    border: 1px solid #004532;
+    border-radius: .45rem;
+    background: #004532;
+    color: #fff;
+    font-size: .67rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-distributors-page .distributor-deactivate-button:hover,
+.admin-distributors-page .distributor-deactivate-button:focus {
+    border-color: #087451;
+    background: #087451;
+    color: #fff;
+}

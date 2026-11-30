@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->include('layout/bootstrap_assets') ?>
     <title>Struk <?= esc($sale['invoice_number']) ?> - Mira Plastik</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sales-receipt.css')) ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/pages/sales-receipt.css') . '?v=' . filemtime(FCPATH . 'assets/css/pages/sales-receipt.css')) ?>">
 </head>
 <body>
-<header><a href="<?= site_url('dashboard') ?>">Mira Plastik</a><span>Struk transaksi</span></header>
+<header><a href="<?= site_url(session()->get('role_code') === 'KASIR' ? 'kasir' : 'dashboard') ?>">Mira Plastik</a><span>Struk transaksi</span></header>
 <main>
     <div class="toolbar">
         <a class="button secondary btn btn-secondary" href="<?= site_url('kasir') ?>">Kembali ke kasir</a>
