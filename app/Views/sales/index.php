@@ -91,8 +91,9 @@ $currentSaleType = in_array($oldSaleType, ['ECERAN', 'GROSIR'], true) ? $oldSale
                                 </div>
                             </div>
                             <div class="product-prices">
-                                <span>Eceran<strong>Rp <?= esc(number_format((float) $product['retail_price'], 0, ',', '.')) ?></strong></span>
-                                <span>Grosir<strong>Rp <?= esc(number_format((float) $product['wholesale_price'], 0, ',', '.')) ?></strong></span>
+                                <span>Eceran<strong>Rp <?= esc(number_format((float) $product['retail_price'], 0, ',', '.')) ?> / <?= esc($product['retail_unit_symbol']) ?></strong></span>
+                                <span>Grosir<strong>Rp <?= esc(number_format((float) $product['wholesale_price'], 0, ',', '.')) ?> / <?= esc($product['unit_symbol']) ?></strong></span>
+                                <p class="product-minimum"><?= $product['retail_units_per_stock_unit'] === null ? 'Konversi satuan belum diatur' : '1 ' . esc($product['unit_symbol']) . ' = ' . esc(format_quantity($product['retail_units_per_stock_unit'], 3)) . ' ' . esc($product['retail_unit_symbol']) ?>.</p>
                                 <p class="product-minimum">Minimum grosir <?= esc(format_quantity($product['wholesale_min_qty'], 3)) ?> <?= esc($product['unit_symbol']) ?></p>
                             </div>
                             <button class="product-add" type="button" data-add-product="<?= esc($product['product_id']) ?>" aria-label="Tambah <?= esc($product['product_name']) ?> ke keranjang">+</button>
@@ -204,6 +205,7 @@ $currentSaleType = in_array($oldSaleType, ['ECERAN', 'GROSIR'], true) ? $oldSale
                     <button class="checkout-button" type="submit" id="checkout-button" <?= $products === [] ? 'disabled' : '' ?>>
                         Proses Pembayaran <span aria-hidden="true">→</span>
                     </button>
+                    <p class="checkout-status" id="checkout-status" role="status" aria-live="polite"></p>
                     <?php if ($roleCode === 'OWNER'): ?>
                         <p id="owner-credit-links" class="owner-credit-links" <?= $currentSaleType !== 'GROSIR' ? 'hidden' : '' ?>>
                             <a href="<?= site_url('piutang/pelanggan') ?>">Atur pelanggan</a> · <a href="<?= site_url('piutang/kebijakan') ?>">Atur tenor Bon</a>

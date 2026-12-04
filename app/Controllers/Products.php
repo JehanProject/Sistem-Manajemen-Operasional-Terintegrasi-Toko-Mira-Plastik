@@ -258,6 +258,51 @@ class Products extends BaseController
         return redirect()->to('/barang?status=all')->with('success', 'Barang dinonaktifkan tanpa menghapus riwayat atau stoknya.');
     }
 
+    public function activate(string $id): RedirectResponse
+    {
+        $productId = $this->productId($id);
+        if ($productId === null) {
+            return redirect()->to('/barang?status=all')->with('error', 'Barang tidak ditemukan.');
+        }
+
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            $product = $db->query(
+                'SELECT * FROM barang WHERE product_id = ? FOR UPDATE',
+                [$productId],
+            )->getRowArray();
+            if ($product === null) {
+                throw new DomainException('Barang tidak ditemukan.');
+            }
+            if ((bool) $product['is_active']) {
+                $db->transCommit();
+
+                return redirect()->to('/barang?status=all')->with('success', 'Barang sudah aktif.');
+            }
+
+            if (! $db->table('barang')->where('product_id', $productId)->update(['is_active' => true])) {
+                throw new RuntimeException('Gagal mengaktifkan barang.');
+            }
+            $after = $product;
+            $after['is_active'] = true;
+            $this->writeActivity($db, 'ACTIVATE', 'BARANG', $productId, $product, $after);
+            if ($db->transStatus() === false) {
+                throw new RuntimeException('Transaksi pengaktifan barang gagal.');
+            }
+            $db->transCommit();
+        } catch (DomainException $exception) {
+            $db->transRollback();
+
+            return redirect()->to('/barang?status=all')->with('error', $exception->getMessage());
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            throw $exception;
+        }
+
+        return redirect()->to('/barang?status=all')->with('success', 'Barang berhasil diaktifkan kembali.');
+    }
+
     public function delete(string $id): RedirectResponse
     {
         $productId = $this->productId($id);

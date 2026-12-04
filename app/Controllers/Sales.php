@@ -323,12 +323,15 @@ class Sales extends BaseController
                 $minimumStockMicro = $this->scaledInteger((string) $product['min_stock'], 6) ?? 0;
                 $availableStockMicro = $saleType === 'GROSIR'
                     ? $warehouseMicro + max(0, $storeMicro - $minimumStockMicro)
-                    : $storeMicro;
+                    : max(0, $storeMicro - $minimumStockMicro);
                 if ($stockQuantityMicro > $availableStockMicro) {
-                    throw new DomainException(
-                        $saleType === 'GROSIR'
+                    $stockError = $saleType === 'GROSIR'
+                        ? 'Stok ' . $product['product_name'] . ' tidak mencukupi tanpa mengurangi stok minimum toko.'
+                        : ($minimumStockMicro > 0
                             ? 'Stok ' . $product['product_name'] . ' tidak mencukupi tanpa mengurangi stok minimum toko.'
-                            : 'Stok ' . $product['product_name'] . ' tidak mencukupi.',
+                            : 'Stok ' . $product['product_name'] . ' tidak mencukupi.');
+                    throw new DomainException(
+                        $stockError,
                     );
                 }
             }
@@ -474,7 +477,7 @@ class Sales extends BaseController
                         $balanceByProduct[$productId][$locationId] ?? '0',
                         6,
                     ) ?? 0;
-                    if ($locationCode === 'TOKO' && $saleType === 'GROSIR') {
+                    if ($locationCode === 'TOKO') {
                         $minimumStockMicro = $this->scaledInteger(
                             (string) $productById[$productId]['min_stock'],
                             6,

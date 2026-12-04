@@ -39,6 +39,7 @@
     const hasCustomers = saleForm.dataset.hasCustomers === 'true';
     const totalElement = document.getElementById('cart-total');
     const changeElement = document.getElementById('change-amount');
+    const checkoutStatus = document.getElementById('checkout-status');
     const money = value => new Intl.NumberFormat('id-ID', {
         style: 'currency', currency: 'IDR', maximumFractionDigits: 2
     }).format(Number.isFinite(value) ? value : 0);
@@ -101,13 +102,13 @@
 
     function availableStockFor(product) {
         return saleType.value === 'ECERAN'
-            ? product.storeStock
+            ? Math.max(0, product.storeStock - product.minimumStock)
             : product.warehouseStock + Math.max(0, product.storeStock - product.minimumStock);
     }
 
     function availableQuantityFor(product) {
         return saleType.value === 'ECERAN'
-            ? (product.conversion === null ? 0 : product.storeStock * product.conversion)
+            ? (product.conversion === null ? 0 : availableStockFor(product) * product.conversion)
             : availableStockFor(product);
     }
 
@@ -216,9 +217,21 @@
         document.getElementById('cart-item-count').textContent = `${formatQuantity(totalQuantity) || '0'} barang`;
         document.getElementById('clear-cart').disabled = cart.size === 0;
         const isBon = paymentMethod.value === 'BON';
-        checkoutButton.disabled = !hasValidCart() || products.length === 0
-            || (isBon && (!hasCreditPolicy || !hasCustomers || !customerSelect.value || !dueDate.value))
-            || (!isBon && cashAccount.disabled);
+        let checkoutBlocker = '';
+        if (products.length === 0) checkoutBlocker = 'Belum ada barang aktif untuk dijual.';
+        else if (cart.size === 0) checkoutBlocker = 'Tambahkan minimal satu barang ke keranjang.';
+        else if (!hasValidCart()) checkoutBlocker = 'Periksa jumlah barang dan stok yang tersedia; stok minimum toko tidak dapat digunakan untuk penjualan.';
+        else if (isBon && !hasCreditPolicy) checkoutBlocker = 'Kebijakan tenor Bon belum tersedia. Atur batas tenor terlebih dahulu.';
+        else if (isBon && !hasCustomers) checkoutBlocker = 'Belum ada pelanggan aktif. Tambahkan atau aktifkan pelanggan grosir.';
+        else if (isBon && !customerSelect.value) checkoutBlocker = 'Pilih pelanggan aktif untuk pembayaran Bon.';
+        else if (isBon && !dueDate.value) checkoutBlocker = 'Isi tanggal jatuh tempo untuk pembayaran Bon.';
+        else if (isBon && (dueDate.value < dueDate.min || (dueDate.max && dueDate.value > dueDate.max))) {
+            checkoutBlocker = `Tanggal jatuh tempo harus antara ${dueDate.min} dan ${dueDate.max}.`;
+        } else if (!isBon && cashAccount.disabled) {
+            checkoutBlocker = 'Akun kas/bank aktif belum tersedia untuk metode pembayaran ini.';
+        }
+        checkoutButton.disabled = checkoutBlocker !== '';
+        checkoutStatus.textContent = checkoutBlocker;
     }
 
     function syncCustomerCartFields() {
@@ -427,6 +440,7 @@
     });
     customerSelect.addEventListener('change', updateTotals);
     dueDate.addEventListener('input', updateTotals);
+    dueDate.addEventListener('change', updateTotals);
     amountReceived.addEventListener('input', updateTotals);
     saleForm.addEventListener('submit', event => {
         if (cart.size === 0) {
