@@ -182,8 +182,15 @@ class Receivables extends BaseController
     public function customers(): string
     {
         helper('form');
+        $db = db_connect();
+        $customerHistory = $db->query(
+            'SELECT customer_id FROM penjualan WHERE customer_id IS NOT NULL
+             UNION SELECT customer_id FROM piutang
+             UNION SELECT customer_id FROM piutang_awal',
+        )->getResultArray();
+
         return view('receivables/customers', [
-            'customers' => db_connect()->query(
+            'customers' => $db->query(
                 "SELECT pelanggan.*,
                         COALESCE(open_receivables.outstanding_amount, 0.00) AS outstanding_amount
                  FROM pelanggan
@@ -205,6 +212,10 @@ class Receivables extends BaseController
                  ) AS open_receivables ON open_receivables.customer_id = pelanggan.customer_id
                  ORDER BY pelanggan.customer_name",
             )->getResultArray(),
+            'customersWithHistory' => array_fill_keys(
+                array_map('intval', array_column($customerHistory, 'customer_id')),
+                true,
+            ),
             'roleCode' => (string) session()->get('role_code'),
             'success' => session()->getFlashdata('success'),
             'error' => session()->getFlashdata('error'),
@@ -407,6 +418,116 @@ class Receivables extends BaseController
         }
 
         return redirect()->to('/piutang/pelanggan')->with('success', 'Pelanggan dinonaktifkan. Riwayat transaksi tetap tersimpan.');
+    }
+
+    public function activateCustomer(string $id): RedirectResponse
+    {
+        if (! ctype_digit($id) || (int) $id < 1) {
+            return redirect()->to('/piutang/pelanggan')->with('error', 'Pelanggan tidak ditemukan.');
+        }
+
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            $customer = $db->query(
+                'SELECT customer_id, is_active FROM pelanggan WHERE customer_id = ? FOR UPDATE',
+                [(int) $id],
+            )->getRowArray();
+            if ($customer === null) {
+                throw new DomainException('Pelanggan tidak ditemukan.');
+            }
+            if ((bool) $customer['is_active']) {
+                $db->transCommit();
+
+                return redirect()->to('/piutang/pelanggan')->with('success', 'Pelanggan sudah aktif.');
+            }
+
+            if (! $db->table('pelanggan')->where('customer_id', (int) $id)->update(['is_active' => true])) {
+                throw new RuntimeException('Gagal mengaktifkan pelanggan.');
+            }
+            if (! $db->table('log_aktivitas')->insert([
+                'user_id' => (int) session()->get('user_id'),
+                'action' => 'ACTIVATE',
+                'entity_type' => 'PELANGGAN',
+                'entity_id' => (string) $id,
+                'before_data' => json_encode(['is_active' => false], JSON_THROW_ON_ERROR),
+                'after_data' => json_encode(['is_active' => true], JSON_THROW_ON_ERROR),
+            ])) {
+                throw new RuntimeException('Gagal mencatat aktivitas pelanggan.');
+            }
+            if ($db->transStatus() === false) {
+                throw new RuntimeException('Transaksi pengaktifan pelanggan gagal.');
+            }
+            $db->transCommit();
+        } catch (DomainException $exception) {
+            $db->transRollback();
+
+            return redirect()->to('/piutang/pelanggan')->with('error', $exception->getMessage());
+        } catch (Throwable $exception) {
+            $db->transRollback();
+            throw $exception;
+        }
+
+        return redirect()->to('/piutang/pelanggan')->with('success', 'Pelanggan berhasil diaktifkan.');
+    }
+
+    public function deleteCustomer(string $id): RedirectResponse
+    {
+        if (! ctype_digit($id) || (int) $id < 1) {
+            return redirect()->to('/piutang/pelanggan')->with('error', 'Pelanggan tidak ditemukan.');
+        }
+
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            $customer = $db->query(
+                'SELECT * FROM pelanggan WHERE customer_id = ? FOR UPDATE',
+                [(int) $id],
+            )->getRowArray();
+            if ($customer === null) {
+                throw new DomainException('Pelanggan tidak ditemukan.');
+            }
+
+            foreach (['penjualan', 'piutang', 'piutang_awal'] as $table) {
+                if ($db->table($table)->where('customer_id', (int) $id)->countAllResults() > 0) {
+                    throw new DomainException(
+                        'Pelanggan yang memiliki riwayat penjualan atau piutang tidak dapat dihapus. Nonaktifkan pelanggan agar riwayat tetap tersimpan.',
+                    );
+                }
+            }
+
+            if (! $db->table('pelanggan')->where('customer_id', (int) $id)->delete()
+                || $db->affectedRows() !== 1) {
+                throw new RuntimeException('Gagal menghapus pelanggan.');
+            }
+            if (! $db->table('log_aktivitas')->insert([
+                'user_id' => (int) session()->get('user_id'),
+                'action' => 'DELETE',
+                'entity_type' => 'PELANGGAN',
+                'entity_id' => (string) $id,
+                'before_data' => json_encode([
+                    'customer_code' => $customer['customer_code'],
+                    'customer_name' => $customer['customer_name'],
+                    'business_name' => $customer['business_name'],
+                    'is_active' => (bool) $customer['is_active'],
+                ], JSON_THROW_ON_ERROR),
+            ])) {
+                throw new RuntimeException('Gagal mencatat aktivitas penghapusan pelanggan.');
+            }
+            if ($db->transStatus() === false) {
+                throw new RuntimeException('Transaksi penghapusan pelanggan gagal.');
+            }
+            $db->transCommit();
+        } catch (DomainException $exception) {
+            $db->transRollback();
+
+            return redirect()->to('/piutang/pelanggan')->with('error', $exception->getMessage());
+        } catch (Throwable $exception) {
+            $db->transRollback();
+            throw $exception;
+        }
+
+        return redirect()->to('/piutang/pelanggan')->with('success', 'Pelanggan tanpa riwayat berhasil dihapus.');
     }
 
     public function policy(): string

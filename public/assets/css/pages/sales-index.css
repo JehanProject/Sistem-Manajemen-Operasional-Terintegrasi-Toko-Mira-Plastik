@@ -700,6 +700,13 @@
     opacity: .86;
 }
 
+.checkout-status {
+    margin: .45rem 0 0;
+    color: #8a4c18;
+    font-size: .7rem;
+    line-height: 1.45;
+}
+
 .owner-credit-links,
 .receivable-link {
     margin: .55rem 0 0;

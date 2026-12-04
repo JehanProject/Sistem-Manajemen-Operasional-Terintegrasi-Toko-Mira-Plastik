@@ -198,6 +198,11 @@
                                             <?= csrf_field() ?>
                                             <button class="products-row-danger" type="submit">Nonaktifkan</button>
                                         </form>
+                                    <?php else: ?>
+                                        <form method="post" action="<?= site_url('barang/' . $product['product_id'] . '/aktifkan') ?>">
+                                            <?= csrf_field() ?>
+                                            <button class="products-row-edit" type="submit">Aktifkan</button>
+                                        </form>
                                     <?php endif ?>
                                     <?php if (! isset($productsWithHistory[(int) $product['product_id']])): ?>
                                         <form method="post" action="<?= site_url('barang/' . $product['product_id'] . '/hapus') ?>" data-confirm="Hapus permanen barang ini? Tindakan ini tidak dapat dibatalkan.">

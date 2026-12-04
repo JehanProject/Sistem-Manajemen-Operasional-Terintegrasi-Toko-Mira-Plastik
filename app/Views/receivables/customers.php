@@ -14,7 +14,7 @@
         <div>
             <p class="customers-eyebrow"><span aria-hidden="true"></span>PIUTANG &amp; GROSIR</p>
             <h1>Data pelanggan grosir</h1>
-            <p class="muted">Kelola informasi pelanggan, plafon bon, dan status piutang terbuka.</p>
+            <p class="muted">Kelola informasi pelanggan, plafon bon, dan status piutang terbuka. Pelanggan tanpa riwayat dapat dihapus; yang memiliki riwayat hanya dapat dinonaktifkan.</p>
         </div>
         <a class="button btn customers-back" href="<?= $roleCode === 'KASIR' ? site_url('kasir') : site_url('piutang') ?>"><?= $roleCode === 'KASIR' ? 'Kembali ke kasir' : 'Kembali ke piutang' ?></a>
     </div>
@@ -80,6 +80,17 @@
                                     <form method="post" action="<?= site_url('piutang/pelanggan/' . $customer['customer_id'] . '/nonaktifkan') ?>">
                                         <?= csrf_field() ?>
                                         <button class="danger btn btn-danger" type="submit">Nonaktifkan</button>
+                                    </form>
+                                <?php else: ?>
+                                    <form method="post" action="<?= site_url('piutang/pelanggan/' . $customer['customer_id'] . '/aktifkan') ?>">
+                                        <?= csrf_field() ?>
+                                        <button class="btn btn-primary" type="submit">Aktifkan</button>
+                                    </form>
+                                <?php endif ?>
+                                <?php if (! isset($customersWithHistory[(int) $customer['customer_id']])): ?>
+                                    <form method="post" action="<?= site_url('piutang/pelanggan/' . $customer['customer_id'] . '/hapus') ?>" data-confirm="Hapus permanen akun pelanggan ini? Tindakan ini tidak dapat dibatalkan.">
+                                        <?= csrf_field() ?>
+                                        <button class="danger btn btn-danger" type="submit">Hapus</button>
                                     </form>
                                 <?php endif ?>
                             </td>
