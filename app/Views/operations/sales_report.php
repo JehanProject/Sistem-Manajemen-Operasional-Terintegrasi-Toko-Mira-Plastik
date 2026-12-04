@@ -22,6 +22,7 @@
             Ekspor CSV
         </a>
     </section>
+    <?php if ($dateError !== null): ?><p class="alert alert-danger" role="alert"><?= esc($dateError) ?></p><?php endif ?>
     <section class="ops-panel sales-report-filter-panel">
         <form class="ops-filter" method="get" action="<?= site_url('laporan/penjualan') ?>">
             <label>Dari tanggal<input class="form-control" type="date" name="from" value="<?= esc($from) ?>"></label>

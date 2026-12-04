@@ -17,10 +17,29 @@
     <?php if ($success): ?><p class="alert alert-success" role="status"><?= esc($success) ?></p><?php endif ?>
     <?php if ($error): ?><p class="alert alert-danger" role="alert"><?= esc($error) ?></p><?php endif ?>
     <?php foreach ($formErrors as $message): ?><p class="alert alert-danger" role="alert"><?= esc($message) ?></p><?php endforeach ?>
+    <?php if ($dateError !== null): ?><p class="alert alert-danger" role="alert"><?= esc($dateError) ?></p><?php endif ?>
     <section class="ops-metrics">
         <article class="ops-metric"><span>Transaksi tercatat</span><strong><?= esc(number_format((int) $summary['entry_count'], 0, ',', '.')) ?></strong><small>Dalam periode terpilih</small></article>
         <article class="ops-metric cash-flow-money-metric"><span>Total pemasukan</span><strong>Rp <?= esc(number_format((float) $summary['inflow'], 0, ',', '.')) ?></strong><small><?= esc($from) ?> – <?= esc($to) ?></small></article>
         <article class="ops-metric cash-flow-money-metric"><span>Total pengeluaran</span><strong>Rp <?= esc(number_format((float) $summary['outflow'], 0, ',', '.')) ?></strong><small>Saldo bersih Rp <?= esc(number_format((float) $summary['inflow'] - (float) $summary['outflow'], 0, ',', '.')) ?></small></article>
+    </section>
+    <section class="ops-panel">
+        <div class="ops-panel-heading"><div><h2>Saldo per akun</h2><p class="ops-subtitle">Saldo kumulatif sampai <?= esc($to) ?>.</p></div></div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Akun kas/bank</th><th>Jenis akun</th><th>Saldo</th></tr></thead>
+                <tbody>
+                <?php foreach ($accountBalances as $account): ?>
+                    <tr>
+                        <th scope="row"><?= esc($account['account_name']) ?></th>
+                        <td><?= esc($account['account_type'] === 'BANK' ? 'Bank' : 'Tunai') ?></td>
+                        <td>Rp <?= esc(number_format((float) $account['balance'], 2, ',', '.')) ?></td>
+                    </tr>
+                <?php endforeach ?>
+                <?php if ($accountBalances === []): ?><tr><td colspan="3" class="ops-empty">Belum ada akun kas/bank.</td></tr><?php endif ?>
+                </tbody>
+            </table>
+        </div>
     </section>
     <details class="ops-panel ops-form-panel cash-flow-entry-panel">
         <summary class="ops-panel-heading"><div><h2>Catat transaksi kas</h2><p class="ops-subtitle">Pencatatan manual langsung memperbarui ledger akun.</p></div><span class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah transaksi</span></summary>

@@ -22,6 +22,7 @@
             Mutasi stok
         </a>
     </section>
+    <?php if ($dateError !== null): ?><p class="alert alert-danger" role="alert"><?= esc($dateError) ?></p><?php endif ?>
     <section class="ops-panel movement-panel">
         <form class="ops-filter" method="get" action="<?= site_url('stok/riwayat') ?>">
             <label>Dari tanggal<input class="form-control" type="date" name="from" value="<?= esc($from) ?>"></label>

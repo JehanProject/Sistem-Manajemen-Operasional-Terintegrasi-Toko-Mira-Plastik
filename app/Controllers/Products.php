@@ -3,12 +3,21 @@
 namespace App\Controllers;
 
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Database\BaseConnection;
 use DomainException;
 use RuntimeException;
 
 class Products extends BaseController
 {
+    public function unsupportedCategoryMethod(): ResponseInterface
+    {
+        return $this->response
+            ->setStatusCode(405)
+            ->setHeader('Allow', 'POST')
+            ->setBody('Metode GET tidak tersedia untuk endpoint ini.');
+    }
+
     public function index(): string
     {
         helper('form');

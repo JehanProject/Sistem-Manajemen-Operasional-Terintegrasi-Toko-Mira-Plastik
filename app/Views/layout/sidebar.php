@@ -95,7 +95,7 @@ $appReportNavigation = $appRoleCode === 'OWNER'
     ? [
         ['label' => 'Laporan Penjualan', 'url' => 'laporan/penjualan', 'match' => 'laporan/penjualan', 'icon' => '<path d="M4 19V5m0 14h16"/><path d="m7 15 3-4 3 2 5-7"/>'],
         ['label' => 'Arus Kas', 'url' => 'arus-kas', 'match' => 'arus-kas', 'icon' => '<path d="M4 7h16M4 12h10m-10 5h16"/><circle cx="18" cy="12" r="2"/>'],
-        ['label' => 'Arsip Historis', 'url' => 'arsip', 'match' => 'arsip', 'icon' => '<path d="M4 4h16v4H4zM6 8v12h12V8m-8 4h4"/>'],
+        ['label' => 'Arsip Transaksi', 'url' => 'arsip', 'match' => 'arsip', 'icon' => '<path d="M4 4h16v4H4zM6 8v12h12V8m-8 4h4"/>'],
         ['label' => 'Laba/Rugi Tahunan', 'url' => 'laporan/laba-rugi', 'match' => 'laporan/laba-rugi', 'icon' => '<path d="M4 20V4m0 16h16"/><path d="m7 15 3-4 3 2 5-7"/>'],
     ]
     : [];

@@ -602,7 +602,7 @@ class Sales extends BaseController
             ->join('pelanggan', 'pelanggan.customer_id = penjualan.customer_id', 'left')
             ->join('piutang', 'piutang.sale_id = penjualan.sale_id', 'left')
             ->where('penjualan.sale_id', (int) $id)
-            ->where('penjualan.status', 'POSTED');
+            ->whereIn('penjualan.status', ['POSTED', 'VOIDED', 'PARTIALLY_RETURNED', 'RETURNED']);
         if (session()->get('role_code') === 'KASIR') {
             $saleQuery->where('penjualan.cashier_id', (int) session()->get('user_id'));
         }
