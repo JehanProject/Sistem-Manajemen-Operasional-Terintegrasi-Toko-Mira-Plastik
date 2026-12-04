@@ -18,6 +18,7 @@
         </div>
         <a class="btn btn-primary" href="<?= site_url('kasir') ?>">Transaksi baru</a>
     </section>
+    <?php if ($dateError !== null): ?><p class="alert alert-danger" role="alert"><?= esc($dateError) ?></p><?php endif ?>
 
     <section class="ops-panel">
         <form class="ops-filter" method="get" action="<?= site_url('transaksi') ?>">

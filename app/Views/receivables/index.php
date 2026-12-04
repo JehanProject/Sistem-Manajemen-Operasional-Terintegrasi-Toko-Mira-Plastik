@@ -53,7 +53,7 @@
         <p class="table-hint">Geser tabel ke samping untuk melihat semua kolom dan mencatat pembayaran.</p>
         <div class="table-wrap">
             <table class="table table-hover align-middle receivables-table" id="receivables-table">
-                <thead><tr><th>Pelanggan</th><th>Faktur</th><th>Total bon</th><th>Sudah dibayar</th><th>Sisa tagihan</th><th>Jatuh tempo</th><th>Status</th><th>Catat pembayaran</th></tr></thead>
+                <thead><tr><th>Pelanggan</th><th>Faktur</th><th>Total bon</th><th>Sudah dibayar</th><th>Penyesuaian</th><th>Sisa tagihan</th><th>Jatuh tempo</th><th>Status</th><th>Catat pembayaran</th></tr></thead>
                 <tbody id="receivables-table-body">
                 <?php foreach ($receivables as $receivable): ?>
                     <?php $isOverdue = $receivable['due_date'] !== null && $receivable['due_date'] < date('Y-m-d'); ?>
@@ -65,6 +65,7 @@
                         <td class="invoice-cell"><?= esc($receivable['invoice_number'] ?? 'Saldo piutang awal') ?></td>
                         <td class="money-cell">Rp <?= esc(number_format((float) $receivable['original_amount'], 2, ',', '.')) ?></td>
                         <td class="money-cell">Rp <?= esc(number_format((float) $receivable['paid_amount'], 2, ',', '.')) ?></td>
+                        <td class="money-cell">Rp <?= esc(number_format((float) $receivable['adjusted_amount'], 2, ',', '.')) ?></td>
                         <td class="money-cell"><strong>Rp <?= esc(number_format((float) $receivable['outstanding_amount'], 2, ',', '.')) ?></strong></td>
                         <td class="<?= $isOverdue ? 'overdue' : '' ?> due-cell"><?= esc($receivable['due_date'] ?? 'Tidak ditentukan') ?><?= $isOverdue ? '<span class="cell-note">Terlambat</span>' : '' ?></td>
                         <td><span class="receivable-status"><?= esc($receivable['status']) ?></span></td>
@@ -91,8 +92,8 @@
                         </td>
                     </tr>
                 <?php endforeach ?>
-                <tr id="receivable-search-empty" hidden><td colspan="8" class="muted">Tidak ada tagihan untuk nama pelanggan atau toko tersebut.</td></tr>
-                <?php if ($receivables === []): ?><tr><td colspan="8" class="muted">Belum ada bon atau saldo piutang yang terbuka.</td></tr><?php endif ?>
+                <tr id="receivable-search-empty" hidden><td colspan="9" class="muted">Tidak ada tagihan untuk nama pelanggan atau toko tersebut.</td></tr>
+                <?php if ($receivables === []): ?><tr><td colspan="9" class="muted">Belum ada bon atau saldo piutang yang terbuka.</td></tr><?php endif ?>
                 </tbody>
             </table>
         </div>

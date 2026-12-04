@@ -28,7 +28,7 @@
 }
 
 .archive-table {
-    min-width: 900px;
+    min-width: 1100px;
     font-size: .78rem !important;
 }
 
@@ -46,9 +46,6 @@
 
 .archive-table .archive-time,
 .archive-table .archive-user,
-.archive-table .archive-role,
-.archive-table .archive-action,
-.archive-table .archive-module,
 .archive-table .archive-id {
     white-space: nowrap;
 }
@@ -84,10 +81,4 @@
 
 .archive-table details[open] .archive-details-summary::before {
     transform: rotate(90deg);
-}
-
-@media (max-width: 650px) {
-    .archive-table {
-        min-width: 850px;
-    }
 }

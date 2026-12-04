@@ -45,7 +45,7 @@
                 <div class="login-notice login-notice-info" role="status"><?= esc($message) ?></div>
             <?php endif ?>
 
-            <form class="login-form" method="post" action="<?= site_url('login') ?>">
+            <form class="login-form" method="post" action="<?= site_url('login') ?>" novalidate>
                 <?= csrf_field() ?>
                 <div class="login-field">
                     <label for="username">Username</label>

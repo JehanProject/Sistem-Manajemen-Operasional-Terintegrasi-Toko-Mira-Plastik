@@ -37,6 +37,25 @@
         </dl>
         <p class="ops-footnote">Penerimaan stok tidak dihitung sebagai biaya operasional. HPP berasal dari biaya pada ledger stok; biaya manual keluar kas ikut dimasukkan.</p>
     </section>
+    <section class="ops-panel profit-loss-detail-panel">
+        <div class="ops-panel-heading"><div><h2>Rincian laba/rugi per bulan</h2><p class="ops-subtitle">Nilai bersih setiap bulan pada tahun <?= esc((string) $year) ?>.</p></div></div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Bulan</th><th>Pendapatan bersih</th><th>Harga pokok</th><th>Biaya operasional</th><th>Laba bersih</th></tr></thead>
+                <tbody>
+                <?php foreach ($monthly as $month): ?>
+                    <tr>
+                        <th scope="row"><?= esc($month['monthName']) ?></th>
+                        <td>Rp <?= esc(number_format((float) $month['revenue'], 0, ',', '.')) ?></td>
+                        <td>Rp <?= esc(number_format((float) $month['costOfGoods'], 0, ',', '.')) ?></td>
+                        <td>Rp <?= esc(number_format((float) $month['operatingExpenses'], 0, ',', '.')) ?></td>
+                        <td><strong>Rp <?= esc(number_format((float) $month['netProfit'], 0, ',', '.')) ?></strong></td>
+                    </tr>
+                <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
 </div>
 </div>

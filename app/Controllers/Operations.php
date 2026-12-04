@@ -13,7 +13,7 @@ class Operations extends BaseController
     public function transactions(): string
     {
         helper('form');
-        [$from, $to] = $this->dateRange();
+        [$from, $to, $dateError] = $this->dateRange();
         $searchInput = $this->request->getGet('q');
         $search = trim(is_string($searchInput) ? $searchInput : '');
         $db = db_connect();
@@ -38,6 +38,7 @@ class Operations extends BaseController
             'transactions' => $builder->get()->getResultArray(),
             'from' => $from,
             'to' => $to,
+            'dateError' => $dateError,
             'search' => $search,
         ]);
     }
@@ -45,7 +46,7 @@ class Operations extends BaseController
     public function movements(): string
     {
         helper(['form', 'inventory']);
-        [$from, $to] = $this->dateRange();
+        [$from, $to, $dateError] = $this->dateRange();
         $searchInput = $this->request->getGet('q');
         $search = trim(is_string($searchInput) ? $searchInput : '');
         $db = db_connect();
@@ -74,6 +75,7 @@ class Operations extends BaseController
             'movements' => $builder->get()->getResultArray(),
             'from' => $from,
             'to' => $to,
+            'dateError' => $dateError,
             'search' => $search,
         ]);
     }
@@ -81,7 +83,7 @@ class Operations extends BaseController
     public function salesReport(): string|ResponseInterface
     {
         helper('form');
-        [$from, $to] = $this->dateRange();
+        [$from, $to, $dateError] = $this->dateRange();
         $db = db_connect();
         $summary = $db->query(
             "SELECT COUNT(CASE WHEN s.status <> 'VOIDED' THEN 1 END) AS transaction_count,
@@ -100,6 +102,10 @@ class Operations extends BaseController
         )->getRowArray() ?? [];
 
         if ($this->request->getGet('format') === 'csv') {
+            if ($dateError !== null) {
+                return $this->response->setStatusCode(400)->setBody($dateError);
+            }
+
             $rows = $db->query(
                 "SELECT s.invoice_number, s.sold_at, COALESCE(p.customer_name, 'Pelanggan umum') AS customer_name,
                         s.sale_type, s.payment_method, s.status,
@@ -170,6 +176,7 @@ class Operations extends BaseController
             'daily' => $daily,
             'from' => $from,
             'to' => $to,
+            'dateError' => $dateError,
             'average' => (int) ($summary['transaction_count'] ?? 0) > 0 ? $total / (int) $summary['transaction_count'] : 0,
             'wholesalePercent' => $total > 0 ? (float) $summary['wholesale_sales'] / $total * 100 : 0,
         ]);
@@ -221,9 +228,109 @@ class Operations extends BaseController
             [$year, $year],
         )->getRowArray()['total'] ?? 0);
         $netProfit = $revenue - $costOfGoods - $operatingExpenses;
+        $monthNames = [
+            1 => 'Januari',
+            2 => 'Februari',
+            3 => 'Maret',
+            4 => 'April',
+            5 => 'Mei',
+            6 => 'Juni',
+            7 => 'Juli',
+            8 => 'Agustus',
+            9 => 'September',
+            10 => 'Oktober',
+            11 => 'November',
+            12 => 'Desember',
+        ];
+        $monthly = [];
+        foreach ($monthNames as $month => $monthName) {
+            $monthly[$month] = [
+                'month' => $month,
+                'monthName' => $monthName,
+                'revenue' => 0.0,
+                'costOfGoods' => 0.0,
+                'operatingExpenses' => 0.0,
+                'netProfit' => 0.0,
+            ];
+        }
+
+        $monthlyRevenue = $db->query(
+            "SELECT MONTH(s.sold_at) AS report_month,
+                    COALESCE(SUM(CASE WHEN s.status = 'VOIDED' THEN 0
+                        ELSE GREATEST(0, s.total_amount - COALESCE(r.refund_total, 0)) END), 0) AS total
+             FROM penjualan AS s
+             LEFT JOIN (
+                SELECT a.sale_id, SUM(d.refund_amount) AS refund_total
+                FROM penyesuaian_penjualan AS a
+                JOIN detail_penyesuaian_penjualan AS d ON d.sale_adjustment_id = a.sale_adjustment_id
+                WHERE a.status = 'APPROVED'
+                GROUP BY a.sale_id
+             ) AS r ON r.sale_id = s.sale_id
+             WHERE YEAR(s.sold_at) = ?
+             GROUP BY MONTH(s.sold_at)",
+            [$year],
+        )->getResultArray();
+        foreach ($monthlyRevenue as $row) {
+            $monthly[(int) $row['report_month']]['revenue'] = (float) $row['total'];
+        }
+
+        $monthlyCostOfGoods = $db->query(
+            "SELECT MONTH(m.occurred_at) AS report_month,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN m.sale_allocation_id IS NOT NULL AND s.status <> 'VOIDED' THEN -m.quantity_delta * m.unit_cost_snapshot
+                            WHEN m.sale_adjustment_item_id IS NOT NULL AND a.status = 'APPROVED' THEN -m.quantity_delta * m.unit_cost_snapshot
+                            ELSE 0
+                        END
+                    ), 0) AS total
+             FROM pergerakan_persediaan AS m
+             LEFT JOIN alokasi_stok_penjualan AS al ON al.allocation_id = m.sale_allocation_id
+             LEFT JOIN detail_penjualan AS si ON si.sale_item_id = al.sale_item_id
+             LEFT JOIN penjualan AS s ON s.sale_id = si.sale_id
+             LEFT JOIN detail_penyesuaian_penjualan AS ai ON ai.sale_adjustment_item_id = m.sale_adjustment_item_id
+             LEFT JOIN penyesuaian_penjualan AS a ON a.sale_adjustment_id = ai.sale_adjustment_id
+             WHERE YEAR(m.occurred_at) = ?
+             GROUP BY MONTH(m.occurred_at)",
+            [$year],
+        )->getResultArray();
+        foreach ($monthlyCostOfGoods as $row) {
+            $monthly[(int) $row['report_month']]['costOfGoods'] = (float) $row['total'];
+        }
+
+        $monthlyExpenses = $db->query(
+            "SELECT expense_entries.report_month, SUM(expense_entries.amount) AS total
+             FROM (
+                SELECT MONTH(spent_at) AS report_month, amount
+                FROM pengeluaran_operasional
+                WHERE YEAR(spent_at) = ?
+                UNION ALL
+                SELECT MONTH(occurred_at) AS report_month, amount
+                FROM transaksi_kas_manual
+                WHERE direction = 'KELUAR' AND YEAR(occurred_at) = ?
+             ) AS expense_entries
+             GROUP BY expense_entries.report_month",
+            [$year, $year],
+        )->getResultArray();
+        foreach ($monthlyExpenses as $row) {
+            $monthly[(int) $row['report_month']]['operatingExpenses'] = (float) $row['total'];
+        }
+        foreach ($monthly as &$month) {
+            $month['netProfit'] = $month['revenue'] - $month['costOfGoods'] - $month['operatingExpenses'];
+        }
+        unset($month);
 
         if ($this->request->getGet('format') === 'csv') {
             $csv = "Ringkasan laba rugi tahun {$year}\r\nPendapatan penjualan,{$revenue}\r\nHarga pokok penjualan,{$costOfGoods}\r\nBiaya operasional,{$operatingExpenses}\r\nLaba bersih,{$netProfit}\r\n";
+            $csv .= "\r\nRincian bulanan\r\nBulan,Pendapatan,HPP,Biaya operasional,Laba bersih\r\n";
+            foreach ($monthly as $month) {
+                $csv .= implode(',', [
+                    $month['monthName'],
+                    number_format($month['revenue'], 2, '.', ''),
+                    number_format($month['costOfGoods'], 2, '.', ''),
+                    number_format($month['operatingExpenses'], 2, '.', ''),
+                    number_format($month['netProfit'], 2, '.', ''),
+                ]) . "\r\n";
+            }
 
             return $this->response
                 ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
@@ -238,13 +345,14 @@ class Operations extends BaseController
             'operatingExpenses' => $operatingExpenses,
             'netProfit' => $netProfit,
             'margin' => $revenue > 0 ? $netProfit / $revenue * 100 : 0,
+            'monthly' => array_values($monthly),
         ]);
     }
 
     public function cashFlow(): string
     {
         helper('form');
-        [$from, $to] = $this->dateRange();
+        [$from, $to, $dateError] = $this->dateRange();
         $db = db_connect();
         $summary = $db->query(
             "SELECT
@@ -255,6 +363,27 @@ class Operations extends BaseController
              WHERE occurred_at >= ? AND occurred_at <= ?",
             [$from . ' 00:00:00', $to . ' 23:59:59'],
         )->getRowArray() ?? [];
+        $accountBalances = $db->query(
+            "SELECT account.cash_account_id, account.account_name, account.account_type,
+                    COALESCE(opening.opening_amount, 0.00)
+                        + COALESCE(SUM(CASE WHEN movement.direction = 'MASUK'
+                            THEN movement.amount ELSE -movement.amount END), 0.00) AS balance
+             FROM akun_kas AS account
+             LEFT JOIN (
+                SELECT opening.cash_account_id, SUM(opening.amount) AS opening_amount
+                FROM saldo_kas_awal AS opening
+                JOIN batch_saldo_awal AS batch ON batch.opening_batch_id = opening.opening_batch_id
+                WHERE batch.status = 'POSTED'
+                GROUP BY opening.cash_account_id
+             ) AS opening ON opening.cash_account_id = account.cash_account_id
+             LEFT JOIN mutasi_kas AS movement
+                ON movement.cash_account_id = account.cash_account_id
+                AND movement.opening_cash_balance_id IS NULL
+                AND movement.occurred_at <= ?
+             GROUP BY account.cash_account_id, account.account_name, account.account_type, opening.opening_amount
+             ORDER BY account.account_name",
+            [$to . ' 23:59:59'],
+        )->getResultArray();
 
         return view('operations/cash_flow', [
             'accounts' => $db->table('akun_kas')->where('is_active', true)->orderBy('account_name')->get()->getResultArray(),
@@ -274,8 +403,10 @@ class Operations extends BaseController
                 ->get()
                 ->getResultArray(),
             'summary' => $summary,
+            'accountBalances' => $accountBalances,
             'from' => $from,
             'to' => $to,
+            'dateError' => $dateError,
             'success' => session()->getFlashdata('success'),
             'error' => session()->getFlashdata('error'),
             'formErrors' => session()->getFlashdata('form_errors') ?? [],
@@ -353,26 +484,37 @@ class Operations extends BaseController
     public function archive(): string
     {
         helper('form');
-        [$from, $to] = $this->dateRange();
+        [$from, $to, $dateError] = $this->dateRange();
+        $searchInput = $this->request->getGet('q');
+        $search = trim(is_string($searchInput) ? $searchInput : '');
+        $builder = db_connect()->table('penjualan AS s')
+            ->select("s.sale_id, s.invoice_number, s.sold_at, s.sale_type, s.payment_method, s.status, s.total_amount,
+                    COALESCE(p.customer_name, 'Pelanggan umum') AS customer_name, u.full_name", false)
+            ->join('pengguna AS u', 'u.user_id = s.cashier_id')
+            ->join('pelanggan AS p', 'p.customer_id = s.customer_id', 'left')
+            ->where('s.sold_at >=', $from . ' 00:00:00')
+            ->where('s.sold_at <=', $to . ' 23:59:59')
+            ->orderBy('s.sold_at', 'DESC')
+            ->limit(200);
+        if ($search !== '') {
+            $builder->groupStart()
+                ->like('s.invoice_number', $search)
+                ->orLike('p.customer_name', $search)
+                ->orLike('u.full_name', $search)
+                ->groupEnd();
+        }
 
         return view('operations/archive', [
-            'events' => db_connect()->table('log_aktivitas AS l')
-                ->select('l.activity_log_id, l.action, l.entity_type, l.entity_id, l.created_at, l.before_data, l.after_data, u.full_name, r.role_name')
-                ->join('pengguna AS u', 'u.user_id = l.user_id')
-                ->join('peran AS r', 'r.role_id = u.role_id')
-                ->where('l.created_at >=', $from . ' 00:00:00')
-                ->where('l.created_at <=', $to . ' 23:59:59')
-                ->orderBy('l.created_at', 'DESC')
-                ->limit(200)
-                ->get()
-                ->getResultArray(),
+            'transactions' => $builder->get()->getResultArray(),
             'from' => $from,
             'to' => $to,
+            'dateError' => $dateError,
+            'search' => $search,
         ]);
     }
 
     /**
-     * @return array{0: string, 1: string}
+     * @return array{0: string, 1: string, 2: ?string}
      */
     private function dateRange(): array
     {
@@ -380,10 +522,25 @@ class Operations extends BaseController
         $defaultFrom = date('Y-m-01');
         $fromInput = $this->request->getGet('from');
         $toInput = $this->request->getGet('to');
-        $from = $this->validDate(is_string($fromInput) ? $fromInput : '') ?? $defaultFrom;
-        $to = $this->validDate(is_string($toInput) ? $toInput : '') ?? $today;
+        $fromValue = is_string($fromInput) ? trim($fromInput) : '';
+        $toValue = is_string($toInput) ? trim($toInput) : '';
+        $parsedFrom = $fromValue === '' ? $defaultFrom : $this->validDate($fromValue);
+        $parsedTo = $toValue === '' ? $today : $this->validDate($toValue);
+        $error = null;
 
-        return $from <= $to ? [$from, $to] : [$defaultFrom, $today];
+        if ($parsedFrom === null || $parsedTo === null) {
+            $from = $defaultFrom;
+            $to = $today;
+            $error = 'Format tanggal tidak valid. Pilih tanggal awal dan akhir yang benar.';
+        } else {
+            $from = $parsedFrom;
+            $to = $parsedTo;
+            if ($from > $to) {
+                $error = 'Rentang tanggal tidak valid: tanggal awal harus sama dengan atau sebelum tanggal akhir.';
+            }
+        }
+
+        return [$from, $to, $error];
     }
 
     private function validDate(string $value): ?string
